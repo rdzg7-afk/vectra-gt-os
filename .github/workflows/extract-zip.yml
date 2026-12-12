@@ -1,0 +1,42 @@
+name: Extract Vectra GT OS ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/extract-zip.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Extract project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_FILE="vectra-gt-os.zip"
+          test -f "$ZIP_FILE"
+          mkdir -p /tmp/vectra-extracted
+          unzip -q "$ZIP_FILE" -d /tmp/vectra-extracted
+          if [ -f /tmp/vectra-extracted/index.html ]; then
+            SOURCE_DIR="/tmp/vectra-extracted"
+          else
+            INDEX_FILE="$(find /tmp/vectra-extracted -mindepth 2 -name index.html -type f -print -quit)"
+            test -n "$INDEX_FILE"
+            SOURCE_DIR="$(dirname "$INDEX_FILE")"
+          fi
+          rsync -a --exclude='.git' --exclude='.github' "$SOURCE_DIR"/ ./
+          rm "$ZIP_FILE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract Vectra GT OS project files"
+            git push
+          fi
