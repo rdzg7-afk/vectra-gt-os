@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#080d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="public/icon-180.png">
+<link rel="icon" href="public/icon.svg">
+<title>Vectra GT OS</title>
+<link rel="stylesheet" href="src/styles/app.css">
+</head>
+<body data-mode="STREET">
+<div class="app">
+<header id="top">
+  <div class="brand"><b>VECTRA GT</b><span>OS</span></div>
+  <div class="chips">
+    <button class="chip" id="obdChip" title="Conectar / ver OBD2">OBD · DESCONECTADO</button>
+    <span class="chip" id="gpsChip">GPS · PARADO</span>
+    <span class="chip" id="awakeChip">TELA</span>
+  </div>
+  <div class="modebar" id="modebar" role="tablist" aria-label="Modo de condução">
+    <button data-mode="COMFORT">COMFORT</button><button data-mode="STREET">STREET</button><button data-mode="RACE">RACE</button><button data-mode="TRACK">TRACK</button>
+  </div>
+  <button class="btn hot" id="hudBtn">HUD ⛶</button>
+</header>
+
+<nav id="nav" aria-label="Navegação">
+  <button data-page="cockpit" class="on"><i>◉</i><small>PAINEL</small></button>
+  <button data-page="trip"><i>⌖</i><small>GPS</small></button>
+  <button data-page="obd"><i>⌘</i><small>OBD2</small></button>
+  <button data-page="set"><i>⚙</i><small>AJUSTES</small></button>
+</nav>
+
+<main>
+<section class="page on" id="page-cockpit">
+ <div id="cockpit" data-mode="STREET">
+  <div class="w w-shift" data-in="RACE TRACK"><div class="leds" id="leds"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+
+  <div class="w w-rpm" data-in="RACE TRACK">
+    <div class="lab">ROTAÇÃO · PID 010C</div>
+    <div class="big"><span data-k="rpm">--</span><small>rpm</small></div>
+    <div class="bar rpmbar"><i data-bar="rpm"></i><b class="mark" id="shiftMark"></b></div>
+  </div>
+
+  <div class="w w-speed" data-in="COMFORT STREET RACE TRACK">
+    <div class="lab">VELOCIDADE</div>
+    <div class="big xl"><span data-k="speed">--</span><small>km/h</small></div>
+    <div class="src" data-k="speedSrc"></div>
+  </div>
+
+  <div class="w w-gear" data-in="COMFORT STREET RACE TRACK">
+    <div class="lab">MARCHA <em>estimada</em></div>
+    <div class="big xl gearc"><span data-k="gear">–</span></div>
+    <div class="src" data-k="gearSrc"></div>
+    <button class="btn mini" id="revBtn" aria-pressed="false">RÉ: manual</button>
+  </div>
+
+  <div class="w w-fuel" data-in="COMFORT STREET">
+    <div class="lab">CONSUMO</div>
+    <div class="pair"><div><span class="num" data-k="instKml">--</span><small>km/L inst.</small></div><div><span class="num" data-k="avgKml">--</span><small>km/L média</small></div></div>
+    <div class="row"><span>Vazão</span><b><span data-k="flowLh">--</span> L/h</b></div>
+    <div class="src" data-k="fuelSrc"></div>
+  </div>
+
+  <div class="w w-range" data-in="COMFORT STREET">
+    <div class="lab">AUTONOMIA</div>
+    <div class="big"><span data-k="range">--</span><small>km</small></div>
+    <div class="src" data-k="rangeSrc"></div>
+  </div>
+
+  <div class="w w-eng" data-in="COMFORT STREET RACE">
+    <div class="lab">MOTOR</div>
+    <div class="grid4">
+      <div><span class="num" data-k="coolant">--</span><small>°C água</small></div>
+      <div><span class="num" data-k="iat">--</span><small>°C ar adm.</small></div>
+      <div><span class="num" data-k="volt">--</span><small>V</small></div>
+      <div><span class="num" data-k="fuelLevel">--</span><small>% comb.</small></div>
+    </div>
+    <div class="src" data-k="voltSrc"></div>
+  </div>
+
+  <div class="w w-map" data-in="STREET"><canvas id="mapCv" aria-label="Traçado GPS"></canvas><div class="lab over">TRAÇADO GPS · norte acima</div></div>
+
+  <div class="w w-load" data-in="RACE TRACK">
+    <div class="lab">CARGA · PEDAL · IGNIÇÃO</div>
+    <div class="row"><span>Acelerador</span><b><span data-k="tps">--</span> %</b></div><div class="bar"><i data-bar="tps"></i></div>
+    <div class="row"><span>Carga calc.</span><b><span data-k="load">--</span> %</b></div><div class="bar"><i data-bar="load"></i></div>
+    <div class="row"><span>Avanço</span><b><span data-k="timing">--</span> °</b></div>
+    <div class="row"><span>MAP</span><b><span data-k="map">--</span> kPa</b></div>
+  </div>
+
+  <div class="w w-timer" data-in="RACE TRACK">
+    <div class="lab">SESSÃO</div>
+    <div class="big"><span data-k="lapTime">00:00.0</span></div>
+    <div class="row"><span>Melhor volta</span><b data-k="lapBest">--</b></div>
+    <div class="row"><span>Acel. longit. (GPS)</span><b><span data-k="lonG">--</span> g</b></div>
+    <div class="row"><span>Vel. máx. sessão</span><b><span data-k="maxSpeed">--</span> km/h</b></div>
+    <div class="btns"><button class="btn mini" id="lapStart">▶</button><button class="btn mini" id="lapMark">VOLTA</button><button class="btn mini" id="lapReset">↺</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="page-trip">
+ <div class="cards">
+  <div class="card"><h3>GPS do aparelho</h3>
+   <div class="btns"><button class="btn hot" id="gpsToggle">Ativar GPS</button><button class="btn" id="sessToggle">Iniciar sessão</button></div>
+   <div class="kv"><span>Estado</span><b data-k="gpsState">PARADO</b><span>Velocidade GPS</span><b><span data-k="gpsSpeed">--</span> km/h</b>
+   <span>Velocidade OBD</span><b><span data-k="speedObd">--</span> km/h</b><span>Divergência OBD−GPS</span><b><span data-k="speedDiv">--</span> km/h</b>
+   <span>Precisão</span><b data-k="gpsAcc">--</b><span>Altitude</span><b data-k="gpsAlt">--</b><span>Coordenadas</span><b data-k="gpsCoord">--</b>
+   <span>Distância (GPS)</span><b data-k="gpsDist">0,00 km</b><span>Vel. máxima</span><b data-k="gpsMax">--</b><span>Em movimento / parado</span><b data-k="gpsTimes">--</b></div>
+  </div>
+  <div class="card tall"><h3>Traçado</h3><canvas id="tripCv"></canvas></div>
+  <div class="card"><h3>Navegação (Waze)</h3><p class="hint">O Waze não oferece API embarcável no navegador: o app só abre o Waze com o destino. Ele sai desta tela; volte pelo app para continuar a telemetria.</p>
+   <div class="btns"><input id="wazeQ" placeholder="Destino ou endereço"><button class="btn" id="wazeGo">Abrir no Waze</button></div></div>
+  <div class="card"><h3>Sessões salvas <small id="sessCount"></small></h3><div id="sessList" class="list"></div></div>
+ </div>
+</section>
+
+<section class="page" id="page-obd">
+ <div class="cards">
+  <div class="card"><h3>Scanner ELM327 (KW906)</h3>
+   <div class="btns"><button class="btn hot" id="obdConnect">Conectar</button><button class="btn" id="obdDisc">Desconectar</button></div>
+   <p class="hint" id="obdHint">No iPhone use o Bluefy. Ligue a ignição (posição II) antes de conectar.</p>
+   <div class="kv"><span>Estado</span><b data-k="obdState">—</b><span>Firmware ELM</span><b data-k="elm">--</b><span>Protocolo</span><b data-k="proto">--</b>
+   <span>Latência média</span><b data-k="lat">--</b><span>Qualidade (respostas ok)</span><b data-k="qual">--</b><span>PIDs suportados</span><b data-k="pids">--</b>
+   <span>Tensão no conector</span><b data-k="adapterV">--</b></div>
+  </div>
+  <div class="card"><h3>Falhas (DTC)</h3>
+   <div class="btns"><button class="btn" id="dtcRead">Ler (Mode 03)</button><button class="btn danger" id="dtcClear">Apagar (Mode 04)</button></div>
+   <div id="dtcList" class="list"><span class="hint">Sem leitura.</span></div></div>
+  <div class="card wide"><h3>Console técnico</h3><div id="term" class="term" aria-live="off"></div>
+   <div class="btns"><input id="rawIn" placeholder="ATI, ATRV, 010C, 03 …" autocapitalize="characters" autocomplete="off"><button class="btn" id="rawSend">Enviar</button><button class="btn" id="termClear">Limpar</button></div>
+   <p class="hint">Apenas leitura e comandos AT de consulta. Escrita/atuadores e Mode 04 são bloqueados aqui.</p></div>
+ </div>
+</section>
+
+<section class="page" id="page-set">
+ <div class="cards">
+  <div class="card"><h3>Veículo</h3>
+   <label>Capacidade do tanque (L)<input type="number" step="0.1" data-cfg="tankL"></label>
+   <label>Reserva a descontar da autonomia (L)<input type="number" step="0.5" data-cfg="reserveL"></label>
+   <label>Cilindrada (L)<input type="number" step="0.1" data-cfg="dispL"></label>
+   <label>Diferencial final<input type="number" step="0.01" data-cfg="finalDrive"></label>
+   <label>Pneu: largura / perfil / aro<span class="tri"><input type="number" data-cfg="tire.w"><input type="number" data-cfg="tire.a"><input type="number" data-cfg="tire.rim"></span></label>
+   <p class="hint" id="circHint"></p>
+   <label>Etanol na mistura (%) — usado se a ECU não informar (PID 0152)<input type="number" step="1" data-cfg="ethanolPct"></label>
+   <label>Eficiência volumétrica calibrada (opcional, 0–1) — habilita estimativa por MAP<input type="number" step="0.01" data-cfg="ve" placeholder="vazio = desligado"></label>
+   <label>Shift light (rpm)<input type="number" step="100" data-cfg="shiftRpm"></label>
+   <label>Linha vermelha (rpm)<input type="number" step="100" data-cfg="redlineRpm"></label>
+  </div>
+  <div class="card"><h3>Combustível</h3>
+   <p class="hint" id="fuelState"></p>
+   <div class="btns"><button class="btn hot" id="refillBtn">Abasteci (tanque cheio)</button><button class="btn" id="tripReset">Zerar viagem</button><button class="btn danger" id="lifeReset">Zerar média acumulada</button></div>
+   <p class="hint">Autonomia = litros restantes × consumo médio medido. Litros vêm do PID 012F (se a ECU suportar) × tanque, ou de “tanque cheio − combustível consumido” após registrar o abastecimento.</p>
+  </div>
+  <div class="card"><h3>Supabase (opcional)</h3>
+   <label>URL do projeto<input data-cfg="supabase.url" placeholder="https://xxxx.supabase.co" autocapitalize="off"></label>
+   <label>Chave anon (pública)<input data-cfg="supabase.anonKey" autocapitalize="off"></label>
+   <label>E-mail<input type="email" data-cfg="supabase.email" autocapitalize="off"></label>
+   <label>Senha (não é gravada)<input type="password" id="sbPass"></label>
+   <div class="btns"><button class="btn" id="sbLogin">Entrar</button><button class="btn" id="sbPush">Enviar sessões</button><button class="btn" id="sbPull">Baixar sessões</button></div>
+   <p class="hint" id="sbState"></p>
+  </div>
+  <div class="card"><h3>Dados</h3><div class="btns"><button class="btn" id="exportBtn">Exportar backup (JSON)</button></div>
+   <p class="hint">O iOS pode apagar dados locais de sites pouco usados. Exporte um backup de vez em quando ou sincronize com o Supabase.</p></div>
+ </div>
+</section>
+</main>
+</div>
+
+<button id="hudExit" aria-label="Sair do HUD">✕</button>
+<button id="hudMode" aria-label="Trocar modo">MODO</button>
+<div id="dlg" hidden><div class="dlg"><h3 id="dlgT"></h3><p id="dlgP"></p><div class="btns"><button class="btn" id="dlgNo">Cancelar</button><button class="btn danger" id="dlgYes">Confirmar</button></div></div></div>
+<div id="toast" role="status"></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

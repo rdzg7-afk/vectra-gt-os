@@ -1,0 +1,2975 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d14">
+<title>Automotive OS — Vectra GT F17-5 Plus</title>
+<style>
+:root{
+  --bg:#080d14;
+  --surface:#101925;
+  --surface2:#152232;
+  --line:#27384b;
+  --muted:#8b9bad;
+  --text:#edf4fc;
+  --blue:#42a5ff;
+  --cyan:#47d7e8;
+  --green:#45d49b;
+  --orange:#ffad55;
+  --red:#ff626d;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{overflow:hidden}
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit}
+
+/* Shell Principal */
+.app{height:100dvh;display:grid;grid-template-rows:58px 1fr 30px;background:radial-gradient(ellipse at 60% -20%,#16304a 0,transparent 48%),var(--bg)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#0b131eeb;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.12em;font-size:13px}
+.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(145deg,#42b3ff,#1765bd);display:grid;place-items:center;font-size:18px;font-weight:900;box-shadow:0 5px 22px #1685df44}
+.topright{display:flex;align-items:center;gap:10px}
+.obd-pill{font-size:9px;letter-spacing:.11em;border:1px solid #31516f;color:#8ecbff;padding:6px 10px;border-radius:30px;display:inline-flex;align-items:center;gap:6px;background:#0e1a28}
+.obd-pill.connected{border-color:#267855;color:#45d49b;background:#0c221a}
+.obd-pill.demo{border-color:#a87228;color:#ffad55;background:#261a0a}
+.obd-pill .dot{width:7px;height:7px;border-radius:50%;background:#ff626d}
+.obd-pill.connected .dot{background:#45d49b;box-shadow:0 0 8px #45d49b}
+.obd-pill.demo .dot{background:#ffad55;box-shadow:0 0 8px #ffad55}
+.clock{font-variant-numeric:tabular-nums;font-size:12px;color:#a9b8c8}
+
+.shell{min-height:0;display:grid;grid-template-columns:74px 1fr}
+.side{border-right:1px solid var(--line);background:#0b131e;display:flex;flex-direction:column;align-items:center;padding:12px 8px;gap:7px}
+.nav{width:54px;height:49px;border:1px solid transparent;background:transparent;border-radius:12px;color:#8ea0b3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:19px}
+.nav small{font-size:8px;letter-spacing:.06em}
+.nav.active{background:#18304a;border-color:#2c5c86;color:#8bcaff}
+.nav:hover{background:#172638}
+.nav.bottom{margin-top:auto}
+
+.main{min-width:0;min-height:0;overflow:auto;padding:18px 20px 22px;scrollbar-width:thin;scrollbar-color:#304258 transparent}
+.page{display:none;max-width:1600px;margin:auto}
+.page.active{display:block}
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:15px;flex-wrap:wrap}
+.eyebrow{font-size:9px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.heading{font-size:clamp(20px,2vw,27px);font-weight:780;letter-spacing:-.04em;margin-top:4px}
+.sub{color:var(--muted);font-size:11px;margin-top:4px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:#172435;border-radius:10px;padding:9px 12px;font-size:11px;color:#c8d6e4;transition:background .2s,border-color .2s,transform .15s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:#1676c5;border-color:#278cdb;color:white}
+.btn.success{background:#156947;border-color:#279e6d;color:white}
+.btn.warning{background:#734812;border-color:#c98224;color:#ffe4be}
+.btn.danger{background:#5a1f26;border-color:#9e3340;color:#ffd4d8}
+.btn.ghost{background:transparent}
+.btn.active{background:#17416a;border-color:#348ed4;color:#a9d9ff}
+.chip{font-size:9px;padding:6px 9px;border-radius:30px;border:1px solid var(--line);color:#a8b8c9;white-space:nowrap}
+
+.card{background:linear-gradient(145deg,#131e2b,#101823);border:1px solid var(--line);border-radius:var(--radius);padding:15px;min-width:0}
+.cardtitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:12px;font-weight:700}
+.muted{color:var(--muted)}
+.tiny{font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.value{font-size:clamp(20px,2.5vw,32px);font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.unit{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:0}
+.blue{color:var(--blue)}.green{color:var(--green)}.orange{color:var(--orange)}.red{color:var(--red)}
+.mini{background:#172433;border:1px solid #2b3c4e;border-radius:12px;padding:11px}
+.mini .value{font-size:22px;margin-top:5px}
+
+/* ==========================================================================
+   COCKPIT ADAPTATIVO COM MORPHING INDIVIDUAL POR COMPONENTE (4 MODOS)
+   ========================================================================== */
+#page-drive{
+  --m-accent:#47c4ff;
+  --m-accent2:#e09a6c;
+  --m-glow:rgba(71,196,255,.18);
+  --m-bg-1:#0b131e;
+  --m-bg-2:#101c2b;
+  --morph-ease:cubic-bezier(0.22, 1, 0.36, 1);
+  --morph-dur:680ms;
+}
+#page-drive[data-mode="COMFORT"]{
+  --m-accent:#6ab7ff;
+  --m-accent2:#e59d6c;
+  --m-glow:rgba(229,157,108,.24);
+  --m-bg-1:#0a1019;
+  --m-bg-2:#131c29;
+}
+#page-drive[data-mode="STREET"]{
+  --m-accent:#47c4ff;
+  --m-accent2:#f2b84b;
+  --m-glow:rgba(71,196,255,.20);
+  --m-bg-1:#090d13;
+  --m-bg-2:#101720;
+}
+#page-drive[data-mode="RACE"]{
+  --m-accent:#f2f5f8;
+  --m-accent2:#ff5d55;
+  --m-glow:rgba(242,245,248,.16);
+  --m-bg-1:#090a0d;
+  --m-bg-2:#14161b;
+}
+#page-drive[data-mode="TRACK"]{
+  --m-accent:#ff7a29;
+  --m-accent2:#39d98a;
+  --m-glow:rgba(255,122,41,.25);
+  --m-bg-1:#08090b;
+  --m-bg-2:#121316;
+}
+
+.mode-switch-zone{
+  touch-action:pan-y;
+  user-select:none;
+  cursor:ew-resize;
+  position:relative;
+  border:1px solid color-mix(in srgb,var(--m-accent) 34%,var(--line));
+  border-radius:15px;
+  padding:11px 14px;
+  background:linear-gradient(105deg,color-mix(in srgb,var(--m-accent) 12%,#0b131d),#101926 62%);
+  overflow:hidden;
+  transition:border-color var(--morph-dur) var(--morph-ease), background var(--morph-dur) var(--morph-ease);
+}
+.modebar{display:flex;gap:6px;flex-wrap:wrap}
+.modebtn{
+  border:1px solid var(--line);
+  background:#121d2a;
+  border-radius:10px;
+  padding:8px 12px;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.09em;
+  color:#9aabbd;
+  transition:all .32s var(--morph-ease);
+}
+.modebtn.active{
+  background:var(--m-accent);
+  border-color:var(--m-accent);
+  color:#070d14;
+  box-shadow:0 0 22px var(--m-glow);
+}
+
+/* Palco Unificado de Morphing */
+.cockpit-morph-stage{
+  position:relative;
+  margin-top:12px;
+  width:100%;
+  height:clamp(430px,58vh,540px);
+  border-radius:22px;
+  border:1px solid color-mix(in srgb,var(--m-accent) 28%,var(--line));
+  background:
+    radial-gradient(ellipse at 50% 45%, var(--m-glow) 0%, transparent 62%),
+    linear-gradient(165deg, var(--m-bg-2) 0%, var(--m-bg-1) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 20px 50px rgba(0,0,0,.48);
+  overflow:hidden;
+  transition:
+    background var(--morph-dur) var(--morph-ease),
+    border-color var(--morph-dur) var(--morph-ease),
+    box-shadow var(--morph-dur) var(--morph-ease);
+}
+
+.stage-grid-bg{
+  position:absolute;
+  inset:0;
+  background-image:radial-gradient(circle at 50% 50%, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size:24px 24px;
+  opacity:.55;
+  pointer-events:none;
+}
+
+.m-comp{
+  position:absolute;
+  will-change:transform,width,height,left,top,border-radius,clip-path,opacity;
+  transition:
+    left var(--morph-dur) var(--morph-ease),
+    top var(--morph-dur) var(--morph-ease),
+    width var(--morph-dur) var(--morph-ease),
+    height var(--morph-dur) var(--morph-ease),
+    transform var(--morph-dur) var(--morph-ease),
+    border-radius var(--morph-dur) var(--morph-ease),
+    clip-path var(--morph-dur) var(--morph-ease),
+    border-color var(--morph-dur) var(--morph-ease),
+    background var(--morph-dur) var(--morph-ease),
+    box-shadow var(--morph-dur) var(--morph-ease),
+    opacity 460ms var(--morph-ease);
+}
+
+/* 1. MOLDURA ESQUERDA */
+#morph-left-pod{
+  border:1.5px solid rgba(138,184,230,.38);
+  background:linear-gradient(135deg, rgba(25,38,56,.75), rgba(11,17,26,.9));
+  overflow:hidden;
+}
+.pod-ambient-glow{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  transition:opacity var(--morph-dur) var(--morph-ease), background var(--morph-dur) var(--morph-ease);
+  pointer-events:none;
+}
+.race-left-dial-marks{
+  position:absolute;
+  inset:8px;
+  border-radius:50%;
+  opacity:0;
+  transition:opacity 420ms var(--morph-ease), transform var(--morph-dur) var(--morph-ease);
+  pointer-events:none;
+}
+.race-left-dial-marks svg{width:100%;height:100%}
+
+[data-mode="COMFORT"] #morph-left-pod{
+  left:3.5%; top:14%; width:28%; height:68%;
+  border-radius:18px;
+  clip-path:polygon(26% 0%, 100% 0%, 74% 50%, 100% 100%, 26% 100%, 0% 50%);
+  border-color:rgba(130,192,255,.55);
+  background:linear-gradient(120deg, rgba(44,72,106,.45), rgba(14,20,30,.92) 65%);
+  box-shadow:inset 14px 0 36px rgba(229,157,108,.26), 0 0 30px rgba(106,183,255,.12);
+}
+[data-mode="COMFORT"] #morph-left-pod .pod-ambient-glow{
+  opacity:1;
+  background:radial-gradient(circle at 38% 72%, rgba(235,155,104,.42), rgba(106,183,255,.15) 52%, transparent 74%);
+}
+[data-mode="STREET"] #morph-left-pod{
+  left:3.5%; top:17%; width:25%; height:62%;
+  border-radius:999px;
+  clip-path:polygon(0% 0%, 100% 0%, 100% 50%, 100% 100%, 0% 100%, 0% 50%);
+  border-color:rgba(235,243,252,.55);
+  background:radial-gradient(circle at 50% 50%, rgba(20,31,44,.65), rgba(10,15,22,.92));
+  box-shadow:0 0 0 1px rgba(255,255,255,.06), inset 0 0 28px rgba(71,196,255,.08);
+}
+[data-mode="RACE"] #morph-left-pod{
+  left:3.5%; top:18%; width:27%; height:62%;
+  border-radius:999px;
+  clip-path:polygon(0% 0%, 100% 0%, 100% 50%, 100% 100%, 0% 100%, 0% 50%);
+  border-color:rgba(242,245,248,.78);
+  background:radial-gradient(circle at 50% 50%, #16191f 0%, #0b0d10 78%);
+  box-shadow:0 0 28px rgba(0,0,0,.65), inset 0 0 20px rgba(255,255,255,.06);
+}
+[data-mode="RACE"] #morph-left-pod .race-left-dial-marks{opacity:1}
+[data-mode="TRACK"] #morph-left-pod{
+  left:3.5%; top:31%; width:26%; height:54%;
+  border-radius:14px;
+  clip-path:polygon(0% 10%, 88% 0%, 100% 18%, 100% 100%, 12% 100%, 0% 86%);
+  border-color:rgba(255,122,41,.48);
+  background:linear-gradient(155deg, rgba(28,30,36,.85), rgba(11,12,15,.95));
+  box-shadow:inset 0 0 24px rgba(255,122,41,.10);
+}
+
+/* 2. MOLDURA CENTRAL */
+#morph-center-pod{
+  border:1px solid transparent;
+  background:transparent;
+  overflow:hidden;
+}
+.concentric-rings{
+  position:absolute;
+  inset:6px;
+  border-radius:50%;
+  opacity:0;
+  transform:scale(.82);
+  transition:opacity var(--morph-dur) var(--morph-ease), transform var(--morph-dur) var(--morph-ease);
+  pointer-events:none;
+  background:repeating-radial-gradient(circle at 50% 50%, rgba(242,245,248,.28) 0px, rgba(242,245,248,.28) 1.2px, transparent 1.2px, transparent 6px);
+  -webkit-mask-image:radial-gradient(circle, transparent 53%, black 55%, black 96%, transparent 98%);
+  mask-image:radial-gradient(circle, transparent 53%, black 55%, black 96%, transparent 98%);
+}
+.race-power-arc{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  transition:opacity var(--morph-dur) var(--morph-ease);
+  pointer-events:none;
+}
+.race-power-arc svg{width:100%;height:100%}
+
+[data-mode="COMFORT"] #morph-center-pod{
+  left:32%; top:14%; width:36%; height:68%;
+  border-radius:20px;
+  border-color:rgba(130,192,255,.12);
+  background:radial-gradient(circle at 50% 45%, rgba(106,183,255,.06), transparent 72%);
+}
+[data-mode="STREET"] #morph-center-pod{
+  left:30.2%; top:11%; width:39.6%; height:73%;
+  border-radius:22px;
+  border-color:rgba(71,196,255,.34);
+  background:linear-gradient(180deg, rgba(16,24,35,.65), rgba(11,18,27,.95));
+  box-shadow:0 0 28px rgba(71,196,255,.09);
+}
+[data-mode="RACE"] #morph-center-pod{
+  left:32.5%; top:12%; width:35%; height:74%;
+  border-radius:999px;
+  border:2px solid rgba(242,245,248,.88);
+  background:radial-gradient(circle at 50% 50%, #181b21 0%, #090b0e 76%);
+  box-shadow:0 0 40px rgba(255,255,255,.08), inset 0 0 32px rgba(255,255,255,.07);
+}
+[data-mode="RACE"] #morph-center-pod .concentric-rings{opacity:.85;transform:scale(1)}
+[data-mode="RACE"] #morph-center-pod .race-power-arc{opacity:1}
+[data-mode="TRACK"] #morph-center-pod{
+  left:31.5%; top:29%; width:37%; height:57%;
+  border-radius:16px;
+  border:1.5px solid rgba(255,122,41,.42);
+  background:linear-gradient(180deg, rgba(24,25,30,.92), rgba(10,11,14,.98));
+  box-shadow:0 0 36px rgba(255,122,41,.14), inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+/* 3. MOLDURA DIREITA */
+#morph-right-pod{
+  border:1.5px solid rgba(138,184,230,.38);
+  background:linear-gradient(225deg, rgba(25,38,56,.75), rgba(11,17,26,.9));
+  overflow:hidden;
+}
+[data-mode="COMFORT"] #morph-right-pod{
+  left:68.5%; top:14%; width:28%; height:68%;
+  border-radius:18px;
+  clip-path:polygon(0% 0%, 74% 0%, 100% 50%, 74% 100%, 0% 100%, 26% 50%);
+  border-color:rgba(130,192,255,.55);
+  background:linear-gradient(240deg, rgba(44,72,106,.45), rgba(14,20,30,.92) 65%);
+  box-shadow:inset -14px 0 36px rgba(229,157,108,.26), 0 0 30px rgba(106,183,255,.12);
+}
+[data-mode="COMFORT"] #morph-right-pod .pod-ambient-glow{
+  opacity:1;
+  background:radial-gradient(circle at 62% 72%, rgba(235,155,104,.42), rgba(106,183,255,.15) 52%, transparent 74%);
+}
+[data-mode="STREET"] #morph-right-pod{
+  left:71.5%; top:17%; width:25%; height:62%;
+  border-radius:999px;
+  clip-path:polygon(0% 0%, 100% 0%, 100% 50%, 100% 100%, 0% 100%, 0% 50%);
+  border-color:rgba(235,243,252,.55);
+  background:radial-gradient(circle at 50% 50%, rgba(20,31,44,.65), rgba(10,15,22,.92));
+  box-shadow:0 0 0 1px rgba(255,255,255,.06), inset 0 0 28px rgba(71,196,255,.08);
+}
+[data-mode="RACE"] #morph-right-pod{
+  left:69.5%; top:18%; width:27%; height:62%;
+  border-radius:999px;
+  clip-path:polygon(0% 0%, 100% 0%, 100% 50%, 100% 100%, 0% 100%, 0% 50%);
+  border-color:rgba(242,245,248,.78);
+  background:radial-gradient(circle at 50% 50%, #16191f 0%, #0b0d10 78%);
+  box-shadow:0 0 28px rgba(0,0,0,.65), inset 0 0 20px rgba(255,255,255,.06);
+}
+[data-mode="TRACK"] #morph-right-pod{
+  left:70.5%; top:31%; width:26%; height:54%;
+  border-radius:14px;
+  clip-path:polygon(12% 0%, 100% 10%, 100% 86%, 88% 100%, 0% 100%, 0% 18%);
+  border-color:rgba(57,217,138,.42);
+  background:linear-gradient(205deg, rgba(28,30,36,.85), rgba(11,12,15,.95));
+  box-shadow:inset 0 0 24px rgba(57,217,138,.08);
+}
+
+/* 4. TACÔMETRO / BARRA DE RPM (ESCALA 0–6.500 RPM VECTRA 2.0 8V FLEXPOWER) */
+#morph-rpm-bar{
+  z-index:4;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.rpm-track{
+  position:relative;
+  width:100%;
+  height:100%;
+  border-radius:inherit;
+  background:rgba(34,47,63,.75);
+  border:1px solid rgba(255,255,255,.12);
+  overflow:hidden;
+}
+.rpm-fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg, var(--m-accent), var(--m-accent2));
+  box-shadow:0 0 18px var(--m-glow);
+  transition:width 100ms linear, background var(--morph-dur) var(--morph-ease);
+}
+.rpm-scale-numbers{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 16px;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.04em;
+  color:rgba(255,255,255,.88);
+  text-shadow:0 1px 4px rgba(0,0,0,.9);
+  opacity:0;
+  transition:opacity 360ms var(--morph-ease);
+  pointer-events:none;
+}
+.rpm-shift-leds{
+  position:absolute;
+  right:14px;
+  top:-12px;
+  display:flex;
+  gap:4px;
+  opacity:0;
+  transition:opacity 360ms var(--morph-ease);
+}
+.rpm-shift-leds i{width:12px;height:5px;border-radius:2px;background:#2c323b}
+.rpm-shift-leds i.lit-amber{background:#ffad33;box-shadow:0 0 8px #ffad33}
+.rpm-shift-leds i.lit-red{background:#ff3b30;box-shadow:0 0 10px #ff3b30}
+
+[data-mode="COMFORT"] #morph-rpm-bar{left:35%; top:7.5%; width:30%; height:7px; border-radius:99px}
+[data-mode="STREET"] #morph-rpm-bar{left:36%; top:13.2%; width:28%; height:5px; border-radius:99px}
+[data-mode="RACE"] #morph-rpm-bar{left:34%; top:5.5%; width:32%; height:9px; border-radius:4px}
+[data-mode="TRACK"] #morph-rpm-bar{left:3.5%; top:6.5%; width:93%; height:44px; border-radius:12px 12px 6px 6px}
+[data-mode="TRACK"] #morph-rpm-bar .rpm-track{
+  background:repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 1.5px, transparent 1.5px 14.28%), linear-gradient(180deg, #1b1d22, #0d0e11);
+  border-color:rgba(255,122,41,.48);
+}
+[data-mode="TRACK"] #morph-rpm-bar .rpm-fill{background:linear-gradient(90deg, #ff9d42 0%, #ff6a1a 78%, #ff2d20 92%)}
+[data-mode="TRACK"] #morph-rpm-bar .rpm-scale-numbers,
+[data-mode="TRACK"] #morph-rpm-bar .rpm-shift-leds{opacity:1}
+
+/* 5. VELOCÍMETRO DIGITAL */
+#morph-speed{
+  z-index:8;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+#morph-speed .speed-num{
+  font-variant-numeric:tabular-nums;
+  line-height:.88;
+  transition:font-size var(--morph-dur) var(--morph-ease), font-weight var(--morph-dur) var(--morph-ease), color var(--morph-dur) var(--morph-ease), text-shadow var(--morph-dur) var(--morph-ease);
+}
+#morph-speed .speed-unit{font-size:10px;letter-spacing:.22em;color:var(--muted);margin-top:5px;text-transform:uppercase}
+.speed-limit-sign{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:26px;height:26px;
+  border-radius:50%;
+  border:2.5px solid #ff453a;
+  background:#fff;
+  color:#111;
+  font-size:10px;
+  font-weight:900;
+  margin-bottom:4px;
+  opacity:0;
+  transform:scale(.5);
+  transition:opacity 360ms var(--morph-ease), transform var(--morph-dur) var(--morph-ease);
+}
+
+[data-mode="COMFORT"] #morph-speed{left:50%; top:43%; width:190px; height:120px}
+[data-mode="COMFORT"] #morph-speed .speed-num{font-size:clamp(54px,6.5vw,76px);font-weight:400;letter-spacing:-.04em;color:#f4f8fc}
+[data-mode="STREET"] #morph-speed{
+  left:38.5%; top:21%; width:138px; height:76px;
+  border-radius:14px;
+  background:rgba(7,12,20,.88);
+  border:1px solid rgba(71,196,255,.32);
+  backdrop-filter:blur(6px);
+  box-shadow:0 8px 24px rgba(0,0,0,.55);
+}
+[data-mode="STREET"] #morph-speed .speed-num{font-size:clamp(28px,3.2vw,38px);font-weight:800;letter-spacing:-.05em;color:#ffffff}
+[data-mode="STREET"] #morph-speed .speed-unit{margin-top:2px;font-size:8px}
+[data-mode="STREET"] .speed-limit-sign{opacity:1;transform:scale(1)}
+[data-mode="RACE"] #morph-speed{left:50%; top:47%; width:200px; height:130px}
+[data-mode="RACE"] #morph-speed .speed-num{font-size:clamp(52px,6.2vw,74px);font-weight:750;letter-spacing:-.06em;color:#ffffff;text-shadow:0 0 24px rgba(255,255,255,.18)}
+[data-mode="TRACK"] #morph-speed{left:50%; top:74%; width:150px; height:64px;border:1.5px solid rgba(255,255,255,.32);border-radius:10px;background:#090a0d;padding:4px 10px}
+[data-mode="TRACK"] #morph-speed .speed-num{font-size:clamp(28px,3.4vw,38px);font-weight:850;letter-spacing:-.04em;color:#ffffff}
+[data-mode="TRACK"] #morph-speed .speed-unit{margin-top:2px;font-size:8px}
+
+/* 6. INDICADOR DE MARCHA — CÂMBIO MANUAL F17-5 PLUS WR (RÉ PARA FRENTE + 1ª A 5ª) */
+#morph-gear{
+  z-index:8;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.gear-main-char{
+  line-height:.85;
+  font-variant-numeric:tabular-nums;
+  transition:font-size var(--morph-dur) var(--morph-ease), color var(--morph-dur) var(--morph-ease), text-shadow var(--morph-dur) var(--morph-ease);
+}
+.gear-manual-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:2px 4px;
+  font-size:9px;
+  font-weight:800;
+  color:#5f7082;
+  opacity:0;
+  max-width:0;
+  overflow:hidden;
+  transition:opacity 360ms var(--morph-ease), max-width var(--morph-dur) var(--morph-ease);
+}
+.gear-manual-grid span{padding:1px 3px;border-radius:3px;text-align:center}
+.gear-manual-grid span.active{background:var(--m-accent);color:#060c13}
+.gear-manual-grid span.rev{color:#ff897d}
+.gear-manual-grid span.rev.active{background:#ff5d55;color:#fff}
+
+[data-mode="COMFORT"] #morph-gear{
+  left:50%; top:62%; width:112px; height:40px;
+  border-radius:99px;
+  border:1px solid rgba(106,183,255,.32);
+  background:rgba(16,26,40,.75);
+  gap:6px;
+}
+[data-mode="COMFORT"] .gear-main-char{font-size:18px;font-weight:800;color:#8cc6ff}
+[data-mode="STREET"] #morph-gear{
+  left:61.5%; top:21%; width:124px; height:76px;
+  border-radius:14px;
+  border:1px solid rgba(71,196,255,.32);
+  background:rgba(7,12,20,.88);
+  backdrop-filter:blur(6px);
+  box-shadow:0 8px 24px rgba(0,0,0,.55);
+  flex-direction:column;
+  gap:4px;
+}
+[data-mode="STREET"] .gear-main-char{font-size:18px;font-weight:850;color:#47c4ff}
+[data-mode="STREET"] .gear-manual-grid{opacity:1;max-width:68px}
+[data-mode="RACE"] #morph-gear{
+  left:93.5%; top:76%; width:78px; height:66px;
+  border-radius:12px;
+  border:1px solid rgba(242,245,248,.32);
+  background:rgba(14,16,20,.94);
+  flex-direction:column;
+  gap:4px;
+}
+[data-mode="RACE"] .gear-main-char{font-size:19px;font-weight:900;color:#ffffff}
+[data-mode="RACE"] .gear-manual-grid{opacity:1;max-width:68px}
+[data-mode="TRACK"] #morph-gear{left:50%; top:46.5%; width:165px; height:125px; flex-direction:column}
+[data-mode="TRACK"] .gear-main-char{font-size:clamp(80px,10.5vw,116px);font-weight:900;color:#ff7a29;text-shadow:0 0 34px rgba(255,122,41,.42)}
+
+/* 7. NÚCLEO VISUAL (MAPA GPS REAL INTERATIVO / FLUXO / DIAGRAMA F17-5 PLUS) */
+#morph-visual-core{z-index:5;overflow:hidden}
+.vis-layer{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  transform:scale(.94);
+  transition:opacity 480ms var(--morph-ease), transform var(--morph-dur) var(--morph-ease);
+  pointer-events:none;
+}
+.vis-map{
+  border-radius:18px;
+  background-color:#0b131e;
+  border:1px solid rgba(71,196,255,.32);
+  pointer-events:auto;
+}
+.vis-map .street-map-canvas{
+  position:relative;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  border-radius:18px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(71,196,255,.08), transparent 68%),
+    linear-gradient(rgba(71,196,255,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(71,196,255,.06) 1px, transparent 1px),
+    #0b1420;
+  background-size:100% 100%, 44px 44px, 44px 44px;
+  cursor:grab;
+  touch-action:none;
+}
+.vis-map .street-map-canvas:active{cursor:grabbing}
+.vis-map .map-hud-top{
+  position:absolute;
+  top:10px;
+  left:10px;
+  right:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  z-index:4;
+  pointer-events:none;
+}
+.vis-map .map-pill{
+  pointer-events:auto;
+  background:rgba(7,13,22,.88);
+  border:1px solid rgba(71,196,255,.32);
+  color:#d9ecff;
+  border-radius:999px;
+  padding:4px 10px;
+  font-size:10px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  backdrop-filter:blur(6px);
+}
+.vis-map .map-zoom-controls{
+  pointer-events:auto;
+  display:flex;
+  gap:4px;
+}
+.vis-map .map-zbtn{
+  width:26px;
+  height:26px;
+  border-radius:8px;
+  border:1px solid rgba(71,196,255,.35);
+  background:rgba(9,16,27,.9);
+  color:#e8f3ff;
+  font-size:12px;
+  font-weight:800;
+  display:grid;
+  place-items:center;
+}
+.vis-map .map-zbtn:hover{background:#16304b}
+.vis-map .map-hud-bottom{
+  position:absolute;
+  bottom:8px;
+  left:10px;
+  right:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  z-index:4;
+  pointer-events:none;
+}
+
+.vis-car-gearbox{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:10px;
+  gap:8px;
+}
+.h-gate-diagram{
+  width:100%;
+  max-width:170px;
+  background:rgba(12,15,20,.88);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;
+  padding:8px;
+}
+.vis-comfort-wave{display:flex;align-items:center;justify-content:center}
+.vis-comfort-wave svg{width:100%;height:100%}
+
+[data-mode="COMFORT"] #morph-visual-core{left:34%; top:69%; width:32%; height:14%}
+[data-mode="COMFORT"] .vis-comfort-wave{opacity:1;transform:scale(1)}
+[data-mode="STREET"] #morph-visual-core{left:30.2%; top:11%; width:39.6%; height:73%; border-radius:22px}
+[data-mode="STREET"] .vis-map{opacity:1;transform:scale(1)}
+[data-mode="RACE"] #morph-visual-core{left:37%; top:24%; width:26%; height:50%; opacity:.22}
+[data-mode="TRACK"] #morph-visual-core{left:71.8%; top:34%; width:23.4%; height:48%}
+[data-mode="TRACK"] .vis-car-gearbox{opacity:1;transform:scale(1)}
+
+/* 8. BLOCOS DE TELEMETRIA / MÉTRICAS */
+#morph-metrics-left,
+#morph-metrics-right,
+#morph-metrics-bottom{
+  z-index:6;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+[data-mode="COMFORT"] #morph-metrics-left{left:9.5%; top:26%; width:17%; height:44%}
+[data-mode="STREET"] #morph-metrics-left{left:5.5%; top:23%; width:21%; height:50%}
+[data-mode="RACE"] #morph-metrics-left{left:8%; top:27%; width:18%; height:44%}
+[data-mode="TRACK"] #morph-metrics-left{left:5.5%; top:35%; width:22%; height:46%}
+
+[data-mode="COMFORT"] #morph-metrics-right{left:73.5%; top:26%; width:17%; height:44%}
+[data-mode="STREET"] #morph-metrics-right{left:73.5%; top:23%; width:21%; height:50%}
+[data-mode="RACE"] #morph-metrics-right{left:73%; top:26%; width:20%; height:46%}
+[data-mode="TRACK"] #morph-metrics-right{left:72%; top:83%; width:23%; height:11%}
+
+#morph-metrics-bottom{
+  left:4%; top:86.5%; width:92%; height:10%;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 14px;
+  border-top:1px solid rgba(255,255,255,.08);
+  font-size:11px;
+  color:#9fb0c2;
+}
+[data-mode="TRACK"] #morph-metrics-bottom{top:88%; border-top-color:rgba(255,122,41,.24)}
+
+.metric-stack{display:grid;gap:7px;font-size:11px}
+.metric-line{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  padding:5px 8px;
+  border-radius:8px;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.05);
+}
+.metric-line span{color:#8fa0b2;font-size:10px}
+.metric-line b{font-variant-numeric:tabular-nums;font-size:12px;color:#f2f6fb}
+
+.bar-meter{display:grid;gap:8px}
+.bar-meter-item{display:grid;gap:3px}
+.bar-meter-head{display:flex;justify-content:space-between;font-size:10px;color:#b8c4d0}
+.bar-meter-track{height:6px;border-radius:99px;background:#242932;overflow:hidden}
+.bar-meter-fill{height:100%;background:var(--m-accent);border-radius:99px;transition:width .25s ease,background var(--morph-dur) var(--morph-ease)}
+
+.mode-badge-pill{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.14em;
+  border:1px solid color-mix(in srgb,var(--m-accent) 45%,transparent);
+  color:var(--m-accent);
+  background:color-mix(in srgb,var(--m-accent) 12%,transparent);
+  margin-top:4px;
+}
+
+/* ==========================================================================
+   ESTILOS DAS OUTRAS PÁGINAS (RACE, MAPA, ROTAS, GARAGEM, DIAGNÓSTICO, AJUSTES)
+   ========================================================================== */
+.racegrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,.8fr);gap:13px}
+.race-main{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}
+.rpmcard{grid-column:1/-1}
+.rpmbar{height:13px;background:#26384a;border-radius:20px;overflow:hidden;margin:13px 0 8px}
+.rpmbar span{display:block;height:100%;width:0%;background:linear-gradient(90deg,#2d9bff 0 72%,#f6bd55 88%,#ff5966 100%);border-radius:20px;transition:width .1s linear}
+.rpmnums{display:flex;justify-content:space-between;font-size:9px;color:var(--muted)}
+.race-speed{display:flex;align-items:center;justify-content:center;min-height:160px;position:relative}
+.speed-ring{width:clamp(130px,16vw,190px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) 0 0%,#253548 0% 100%);position:relative;flex:none}
+.speed-ring:before{content:"";position:absolute;inset:9px;background:#111a25;border-radius:50%}
+.speed-ring>div{position:relative;text-align:center}
+.gear{font-size:58px;font-weight:850;letter-spacing:-.08em;line-height:1}
+.gearbox{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.race-metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.race-metrics .mini .value{font-size:23px}
+.race-side{display:grid;gap:12px;align-content:start}
+.session{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.session .mini .value{font-size:23px}
+
+.map{height:210px;border-radius:12px;overflow:hidden;position:relative;background-color:#101c29;background-image:linear-gradient(28deg,transparent 47%,#30465a 48%,#30465a 50%,transparent 51%),linear-gradient(115deg,transparent 47%,#293e51 48%,#293e51 50%,transparent 51%);background-size:75px 66px}
+.map svg{width:100%;height:100%}
+.route-line{fill:none;stroke:#56b7ff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:8 5}
+.maplabel{position:absolute;left:12px;top:12px;background:#0b1522e8;border:1px solid #34495e;padding:9px 11px;border-radius:10px;font-size:10px}
+.maplarge{height:340px}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.list{display:grid;gap:8px}
+.listrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:#172433;border:1px solid #2a3b4e;border-radius:11px;font-size:11px}
+.settingsgrid{display:grid;grid-template-columns:210px 1fr;gap:12px}
+.settingnav{display:grid;align-content:start;gap:6px}
+.settingnav button{text-align:left}
+.field{width:100%;background:#0c1520;color:var(--text);border:1px solid var(--line);padding:10px;border-radius:9px;font-size:11px}
+.toggle{width:36px;height:20px;border-radius:30px;background:#34475b;position:relative;border:0}
+.toggle:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;background:white;border-radius:50%;transition:.15s}
+.toggle.on{background:#187bc7}
+.toggle.on:after{left:19px}
+
+.terminal{background:#060a0f;border:1px solid #253547;border-radius:12px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#8be9fd;height:190px;overflow-y:auto;line-height:1.5}
+.ratio-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.ratio-table th,.ratio-table td{padding:8px 10px;border-bottom:1px solid #233346;text-align:left;font-variant-numeric:tabular-nums}
+.ratio-table th{color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.08em}
+.ratio-table tr.active-gear{background:rgba(66,165,255,.16);color:#fff;font-weight:700}
+
+.footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:0 15px;color:#708196;font-size:9px;letter-spacing:.07em;background:#0b131e}
+.modalback{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;padding:15px}
+.modalback.show{display:flex}
+.modal{width:min(520px,100%);background:#111c29;border:1px solid #34485d;border-radius:18px;padding:18px;box-shadow:0 20px 80px #0009}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.close{background:transparent;border:0;font-size:20px;color:#9aabba}
+.toast{position:fixed;bottom:45px;left:50%;transform:translateX(-50%);background:#193650;border:1px solid #347eb4;padding:10px 14px;border-radius:10px;font-size:11px;z-index:50;display:none;max-width:90vw}
+.toast.show{display:block}
+
+@media(max-width:900px){
+  .shell{grid-template-columns:60px 1fr}
+  .side{padding:10px 4px}
+  .nav{width:48px}
+  .main{padding:14px}
+  .racegrid{grid-template-columns:1fr}
+  .race-side{grid-template-columns:1fr 1fr}
+  .cockpit-morph-stage{height:clamp(410px,56vh,490px)}
+}
+@media(max-width:680px){
+  body{overflow:auto}
+  .app{height:100dvh;min-height:620px;grid-template-rows:54px 1fr 25px}
+  .shell{grid-template-columns:1fr;grid-template-rows:1fr 61px}
+  .side{grid-row:2;grid-column:1;flex-direction:row;justify-content:space-around;overflow-x:auto;border-right:0;border-top:1px solid var(--line);padding:4px;gap:2px}
+  .nav{width:auto;min-width:48px;height:49px;flex:1;font-size:17px}
+  .nav small{font-size:7px}
+  .nav.bottom{margin:0}
+  .main{grid-row:1;padding:12px 11px 18px}
+  .clock{display:none}
+  .race-main{grid-template-columns:1fr 1fr}
+  .race-side{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  .settingsgrid{grid-template-columns:1fr}
+  .settingnav{grid-template-columns:repeat(2,1fr)}
+  .maplarge{height:260px}
+
+  .cockpit-morph-stage{height:510px}
+  [data-mode="COMFORT"] #morph-left-pod,
+  [data-mode="STREET"] #morph-left-pod,
+  [data-mode="RACE"] #morph-left-pod,
+  [data-mode="TRACK"] #morph-left-pod{left:3%; top:56%; width:45%; height:29%}
+  [data-mode="COMFORT"] #morph-right-pod,
+  [data-mode="STREET"] #morph-right-pod,
+  [data-mode="RACE"] #morph-right-pod,
+  [data-mode="TRACK"] #morph-right-pod{left:52%; top:56%; width:45%; height:29%}
+  [data-mode="COMFORT"] #morph-center-pod,
+  [data-mode="STREET"] #morph-center-pod,
+  [data-mode="RACE"] #morph-center-pod,
+  [data-mode="TRACK"] #morph-center-pod{left:16%; top:15%; width:68%; height:38%}
+  [data-mode="COMFORT"] #morph-speed,
+  [data-mode="STREET"] #morph-speed,
+  [data-mode="RACE"] #morph-speed{left:34%; top:24%; width:112px; height:64px}
+  [data-mode="STREET"] #morph-gear{left:66%; top:24%; width:112px; height:64px}
+  [data-mode="TRACK"] #morph-speed{left:50%; top:44%}
+  [data-mode="TRACK"] #morph-gear{left:50%; top:27%}
+  [data-mode="STREET"] #morph-visual-core{left:16%; top:15%; width:68%; height:38%}
+  [data-mode="TRACK"] #morph-visual-core{left:54%; top:58%; width:41%; height:25%}
+  [data-mode="COMFORT"] #morph-metrics-left,
+  [data-mode="STREET"] #morph-metrics-left,
+  [data-mode="RACE"] #morph-metrics-left,
+  [data-mode="TRACK"] #morph-metrics-left{left:6%; top:58%; width:39%; height:25%}
+  [data-mode="COMFORT"] #morph-metrics-right,
+  [data-mode="STREET"] #morph-metrics-right,
+  [data-mode="RACE"] #morph-metrics-right,
+  [data-mode="TRACK"] #morph-metrics-right{left:55%; top:58%; width:39%; height:25%}
+}
+@media(prefers-reduced-motion:reduce){
+  .m-comp,.pod-ambient-glow,.race-left-dial-marks,.concentric-rings,.vis-layer{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="logo">V</div><div>VECTRA GT <span style="color:var(--blue)">OS</span></div></div>
+ <div class="topright">
+   <button class="obd-pill" id="headerObdBtn" title="Conectar ao KONNWEI KW906 via Web Bluetooth / Serial">
+     <span class="dot"></span>
+     <span id="headerObdText">KW906 · DESCONECTADO</span>
+   </button>
+   <span class="clock" id="clock">--:--:--</span>
+   <button class="btn" id="openHud">↗ Abrir HUD</button>
+ </div>
+</header>
+
+<div class="shell">
+<nav class="side" aria-label="Navegação principal">
+ <button class="nav active" data-page="drive">◫<small>DRIVE</small></button>
+ <button class="nav" data-page="race">◉<small>RACE</small></button>
+ <button class="nav" data-page="map">⌖<small>GPS</small></button>
+ <button class="nav" data-page="routes">⌁<small>ROTAS</small></button>
+ <button class="nav" data-page="obd">⌘<small>OBD2</small></button>
+ <button class="nav" data-page="garage">▱<small>F17-5</small></button>
+ <button class="nav bottom" data-page="settings">⚙<small>AJUSTES</small></button>
+</nav>
+
+<main class="main" id="main">
+<section class="page active" id="page-drive" data-mode="STREET">
+ <div class="pagehead">
+   <div>
+     <div class="eyebrow">Chevrolet Vectra GT 2.0 8V · Câmbio F17-5 Plus WR</div>
+     <div class="heading">Cockpit OBD2 em Tempo Real</div>
+     <div class="sub" id="driveSubStatus">Aguardando pareamento com scanner KONNWEI KW906 (ELM327 v1.5)</div>
+   </div>
+   <div class="actions">
+     <button class="btn success" id="btnConnectBle">⚡ Conectar KW906 (BLE)</button>
+     <button class="btn" id="btnConnectSerial" title="Conexão via Porta Serial Bluetooth (SPP) no Desktop">🔌 Porta Serial</button>
+     <button class="btn ghost" id="btnReverseSwitch" title="Ativar manualmente sinal de Marcha Ré (quando engatada)">Ré: OFF</button>
+     <button class="btn" id="btnResetFuelAvg" title="Zerar média de consumo acumulada">↺ Zerar Média</button>
+     <button class="btn primary" id="driveHud">Abrir HUD ↗</button>
+   </div>
+ </div>
+
+ <div class="mode-switch-zone" id="modeGesture" aria-label="Arraste ou use setas para alternar entre Comfort, Street, Race e Track">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1;flex-wrap:wrap">
+   <div>
+     <div class="tiny">MODO DE CONDUÇÃO · DESLIZE OU USE SETAS ← →</div>
+     <div style="font-size:11px;color:#b8c7d8;margin-top:4px" id="modeHint">STREET · Mapa central interativo com GPS/percurso, consumo km/L e marcha F17-5 Plus</div>
+   </div>
+   <div class="modebar" id="modebar">
+     <button class="modebtn" data-mode="COMFORT">COMFORT</button>
+     <button class="modebtn active" data-mode="STREET">STREET</button>
+     <button class="modebtn" data-mode="RACE">RACE</button>
+     <button class="modebtn" data-mode="TRACK">TRACK</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="cockpit-morph-stage" id="cockpitMorphStage">
+   <div class="stage-grid-bg"></div>
+
+   <div class="m-comp" id="morph-left-pod">
+     <div class="pod-ambient-glow"></div>
+     <div class="race-left-dial-marks">
+       <svg viewBox="0 0 200 200">
+         <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-dasharray="3 9"/>
+         <text x="42" y="152" fill="#9aa4b0" font-size="10" font-weight="700">0</text>
+         <text x="26" y="118" fill="#d8dee6" font-size="10" font-weight="700">40</text>
+         <text x="34" y="76" fill="#d8dee6" font-size="10" font-weight="700">80</text>
+         <text x="68" y="42" fill="#d8dee6" font-size="10" font-weight="700">120</text>
+         <text x="122" y="42" fill="#d8dee6" font-size="10" font-weight="700">160</text>
+         <text x="152" y="84" fill="#d8dee6" font-size="10" font-weight="700">200</text>
+         <text x="142" y="152" fill="#ff6b63" font-size="10" font-weight="700">240</text>
+       </svg>
+     </div>
+   </div>
+
+   <div class="m-comp" id="morph-center-pod">
+     <div class="concentric-rings"></div>
+     <div class="race-power-arc">
+       <svg viewBox="0 0 240 240">
+         <path d="M 48 188 A 96 96 0 0 0 192 188" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="6" stroke-linecap="round"/>
+         <path id="racePowerArcFill" d="M 120 216 A 96 96 0 0 0 184 194" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+         <text x="36" y="172" fill="#88929e" font-size="7" letter-spacing="1">VÁCUO</text>
+         <text x="174" y="172" fill="#88929e" font-size="7" letter-spacing="1">CARGA</text>
+       </svg>
+     </div>
+   </div>
+
+   <div class="m-comp" id="morph-right-pod">
+     <div class="pod-ambient-glow"></div>
+   </div>
+
+   <div class="m-comp" id="morph-rpm-bar">
+     <div class="rpm-shift-leds" id="rpmShiftLeds">
+       <i></i><i></i><i></i><i></i><i></i><i></i>
+     </div>
+     <div class="rpm-track">
+       <div class="rpm-fill" id="morphRpmFill"></div>
+       <div class="rpm-scale-numbers">
+         <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span style="color:#ffad33">6</span><span style="color:#ff453a">6.5</span>
+       </div>
+     </div>
+   </div>
+
+   <div class="m-comp" id="morph-speed">
+     <div class="speed-limit-sign" id="hudRatioBadge">--</div>
+     <div class="speed-num" id="morphSpeedVal">0</div>
+     <div class="speed-unit">KM/H · VSS</div>
+   </div>
+
+   <div class="m-comp" id="morph-gear">
+     <div class="gear-main-char" id="morphGearVal">N</div>
+     <div class="gear-manual-grid" id="gearManualGrid">
+       <span data-g="R" class="rev">R</span>
+       <span data-g="1">1</span>
+       <span data-g="3">3</span>
+       <span data-g="5">5</span>
+       <span data-g="2">2</span>
+       <span data-g="4">4</span>
+     </div>
+   </div>
+
+   <div class="m-comp" id="morph-visual-core">
+     <div class="vis-layer vis-map">
+       <div class="street-map-canvas" id="streetMapCanvas" title="Arraste para mover o mapa ou use os botões + / - / GPS">
+         <div class="map-hud-top">
+           <span class="map-pill" id="streetMapCoordsPill">📍 BH · AGUARDANDO GPS</span>
+           <div class="map-zoom-controls">
+             <button class="map-zbtn" id="streetMapZoomIn" title="Aproximar zoom">+</button>
+             <button class="map-zbtn" id="streetMapZoomOut" title="Afastar zoom">−</button>
+             <button class="map-zbtn" id="streetMapCenter" title="Centralizar veículo / GPS" style="width:auto;padding:0 8px;font-size:9px">⌖ GPS</button>
+           </div>
+         </div>
+         <svg id="streetMapSvg" viewBox="0 0 420 320" preserveAspectRatio="xMidYMid slice">
+           <g id="streetMapWorld">
+             <path d="M -80 265 L 85 215 L 185 225 L 275 135 L 510 55" stroke="#23364b" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+             <path d="M 185 225 L 155 40 M 85 215 L 40 70 M 275 135 L 395 245" stroke="#192838" stroke-width="10" fill="none"/>
+             <circle cx="185" cy="225" r="24" fill="none" stroke="rgba(71,196,255,.16)" stroke-width="1.5" stroke-dasharray="4 4"/>
+             <polyline id="streetGpsTrail" points="85,215 185,225 240,170" stroke="#47c4ff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+             <g id="streetVehicleMarker" transform="translate(240,170) rotate(-32)">
+               <circle cx="0" cy="0" r="14" fill="rgba(71,196,255,.18)"/>
+               <polygon points="0,-11 -8,9 0,4 8,9" fill="#ffffff" stroke="#080d14" stroke-width="1.2"/>
+             </g>
+           </g>
+         </svg>
+         <div class="map-hud-bottom">
+           <span class="map-pill" id="streetGpsBanner">GPS: Aguardando sinal</span>
+           <span class="map-pill" id="streetMapZoomLabel">1.0x</span>
+         </div>
+       </div>
+     </div>
+
+     <div class="vis-layer vis-car-gearbox">
+       <div class="tiny" style="color:#ff7a29;font-weight:800">CÂMBIO F17-5 PLUS WR</div>
+       <svg class="h-gate-diagram" viewBox="0 0 180 115">
+         <line x1="25" y1="26" x2="25" y2="60" stroke="#ff5d55" stroke-width="4" stroke-linecap="round"/>
+         <line x1="25" y1="60" x2="65" y2="60" stroke="#ff5d55" stroke-width="3" stroke-dasharray="3 3"/>
+         <line x1="65" y1="26" x2="65" y2="90" stroke="#495a6e" stroke-width="4" stroke-linecap="round"/>
+         <line x1="110" y1="26" x2="110" y2="90" stroke="#495a6e" stroke-width="4" stroke-linecap="round"/>
+         <line x1="155" y1="26" x2="155" y2="60" stroke="#495a6e" stroke-width="4" stroke-linecap="round"/>
+         <line x1="65" y1="60" x2="155" y2="60" stroke="#495a6e" stroke-width="4" stroke-linecap="round"/>
+         <circle id="gate-R" cx="25" cy="24" r="11" fill="#2a1619" stroke="#ff5d55" stroke-width="1.5"/>
+         <text x="25" y="28" text-anchor="middle" fill="#ff897d" font-size="11" font-weight="800">R</text>
+         <circle id="gate-1" cx="65" cy="24" r="11" fill="#18222f" stroke="#6c7e93" stroke-width="1.5"/>
+         <text x="65" y="28" text-anchor="middle" fill="#edf4fc" font-size="11" font-weight="800">1</text>
+         <circle id="gate-2" cx="65" cy="92" r="11" fill="#18222f" stroke="#6c7e93" stroke-width="1.5"/>
+         <text x="65" y="96" text-anchor="middle" fill="#edf4fc" font-size="11" font-weight="800">2</text>
+         <circle id="gate-3" cx="110" cy="24" r="11" fill="#18222f" stroke="#6c7e93" stroke-width="1.5"/>
+         <text x="110" y="28" text-anchor="middle" fill="#edf4fc" font-size="11" font-weight="800">3</text>
+         <circle id="gate-4" cx="110" cy="92" r="11" fill="#18222f" stroke="#6c7e93" stroke-width="1.5"/>
+         <text x="110" y="96" text-anchor="middle" fill="#edf4fc" font-size="11" font-weight="800">4</text>
+         <circle id="gate-5" cx="155" cy="24" r="11" fill="#18222f" stroke="#6c7e93" stroke-width="1.5"/>
+         <text x="155" y="28" text-anchor="middle" fill="#edf4fc" font-size="11" font-weight="800">5</text>
+       </svg>
+       <div class="tiny" id="gateRatioLive">Relação: -- : 1 · Diff 3,94:1</div>
+     </div>
+
+     <div class="vis-layer vis-comfort-wave">
+       <svg viewBox="0 0 300 60" preserveAspectRatio="none">
+         <defs>
+           <linearGradient id="comfortGrad" x1="0" y1="0" x2="1" y2="0">
+             <stop offset="0%" stop-color="#6ab7ff" stop-opacity="0"/>
+             <stop offset="35%" stop-color="#6ab7ff" stop-opacity="0.8"/>
+             <stop offset="65%" stop-color="#e59d6c" stop-opacity="0.85"/>
+             <stop offset="100%" stop-color="#e59d6c" stop-opacity="0"/>
+           </linearGradient>
+         </defs>
+         <path d="M 10 34 Q 80 14, 150 32 T 290 28" fill="none" stroke="url(#comfortGrad)" stroke-width="2.5"/>
+       </svg>
+     </div>
+   </div>
+
+   <div class="m-comp" id="morph-metrics-left"></div>
+   <div class="m-comp" id="morph-metrics-right"></div>
+   <div class="m-comp" id="morph-metrics-bottom">
+     <span id="bottomLeftInfo">Inst. <b id="botInstKmlVal" style="color:var(--green)">-- km/L</b> · Média <b id="botAvgKmlVal" style="color:var(--m-accent)">-- km/L</b></span>
+     <span id="bottomCenterInfo">Marcha <b id="botRatioVal" style="color:var(--m-accent)">--</b> · RPM <b id="botRpmVal">0</b></span>
+     <span id="bottomRightInfo">Bateria <b id="botVoltVal">-- V</b> · <span id="stageClock">--:--</span></span>
+   </div>
+ </div>
+
+ <div class="sub" style="margin-top:10px">
+   Mapa central <b>STREET</b> interativo (zoom, arrastar, centralizar GPS e traçado em tempo real) + consumo <b>km/L</b> + marcha <b>F17-5 Plus WR</b> (1ª 3,73 · 2ª 1,96 · 3ª 1,32 · 4ª 0,95 · 5ª 0,76 · Ré 3,31 · Diff 3,94:1).
+ </div>
+</section>
+
+<section class="page" id="page-race">
+ <div class="pagehead">
+   <div><div class="eyebrow">Performance · Telemetria OBD2 + Consumo + Cronômetro</div><div class="heading">Race Cockpit · Vectra GT</div><div class="sub">Leitura direta dos PIDs ISO 15765 / KWP2000 da ECU Bosch Motronic ME7.9.9</div></div>
+   <div class="actions"><span class="chip" id="raceConnChip">AGUARDANDO KW906</span><button class="btn" id="raceResetFuel">↺ Zerar Média</button><button class="btn primary" id="raceHud">HUD em tela cheia ↗</button></div>
+ </div>
+ <div class="racegrid">
+  <div class="race-main">
+   <div class="card rpmcard">
+     <div class="cardtitle"><span>ROTAÇÃO DO MOTOR (PID 010C)</span><span class="tiny">CORTE 6.500 RPM · SHIFT LIGHT 5.800 RPM</span></div>
+     <div style="display:flex;justify-content:space-between;align-items:end">
+       <div class="value" style="font-size:38px" id="racePageRpm">0 <span class="unit">RPM</span></div>
+       <span class="chip" id="raceShiftChip">FAIXA ÚTIL</span>
+     </div>
+     <div class="rpmbar"><span id="racePageRpmBar"></span></div>
+     <div class="rpmnums"><span>0</span><span>1.500</span><span>3.000</span><span>4.500</span><span>5.800 (SHIFT)</span><span>6.500</span></div>
+   </div>
+   <div class="card">
+     <div class="cardtitle"><span>VELOCIDADE VSS (PID 010D)</span><span class="tiny">KM/H</span></div>
+     <div class="race-speed"><div class="speed-ring" id="raceSpeedRing"><div><div class="value" style="font-size:42px" id="racePageSpeed">0</div><div class="tiny">KM/H</div></div></div></div>
+     <div class="tiny" style="text-align:center" id="raceGpsSpeedHint">GPS: -- km/h</div>
+   </div>
+   <div class="card">
+     <div class="cardtitle"><span>MARCHA F17-5 PLUS</span><span class="tiny">CÁLCULO RPM/VSS</span></div>
+     <div class="race-speed">
+       <div class="gearbox">
+         <div class="gear" id="racePageGear">N</div>
+         <div class="tiny" id="raceGearName">PONTO MORTO / EMBREAGEM</div>
+         <div class="sub" id="raceGearMath">Relação: -- : 1</div>
+       </div>
+     </div>
+     <div class="grid2">
+       <div class="mini"><div class="tiny">Borboleta TPS (0111)</div><div class="value" id="racePageThrottle">--<span class="unit">%</span></div></div>
+       <div class="mini"><div class="tiny">Carga Motor (0104)</div><div class="value" id="racePageLoad">--<span class="unit">%</span></div></div>
+     </div>
+   </div>
+   <div class="card">
+     <div class="cardtitle"><span>CONSUMO DE COMBUSTÍVEL</span><span class="tiny" id="fuelSourceTag">MODO AUTOMÁTICO</span></div>
+     <div class="grid2">
+       <div class="mini"><div class="tiny">Consumo Instantâneo</div><div class="value green" id="raceInstKml">--<span class="unit"> km/L</span></div></div>
+       <div class="mini"><div class="tiny">Média de Consumo</div><div class="value blue" id="raceAvgKml">--<span class="unit"> km/L</span></div></div>
+       <div class="mini"><div class="tiny">Fluxo Combustível</div><div class="value orange" id="raceFuelRate">--<span class="unit"> L/h</span></div></div>
+       <div class="mini"><div class="tiny">Combustível Gasto</div><div class="value" id="raceFuelUsed">0,00<span class="unit"> L</span></div></div>
+     </div>
+   </div>
+   <div class="card">
+     <div class="cardtitle"><span>DINÂMICA & ADMISSÃO</span><span class="tiny">SENSORES ECU + ACELERÔMETRO</span></div>
+     <div class="grid2">
+       <div class="mini"><div class="tiny">Avanço Ignição (010E)</div><div class="value" id="raceTiming">--<span class="unit">°</span></div></div>
+       <div class="mini"><div class="tiny">Coletor MAP (010B)</div><div class="value" id="raceMap">--<span class="unit">kPa</span></div></div>
+       <div class="mini"><div class="tiny">Aceleração Long.</div><div class="value" id="raceLonG">0,00<span class="unit"> G</span></div></div>
+       <div class="mini"><div class="tiny">Aceleração Lat.</div><div class="value" id="raceLatG">0,00<span class="unit"> G</span></div></div>
+     </div>
+   </div>
+  </div>
+  <div class="race-side">
+   <div class="card">
+     <div class="cardtitle"><span>TEMPERATURAS & ELÉTRICA</span><span class="tiny">ECU BOSCH</span></div>
+     <div class="race-metrics">
+       <div class="mini"><div class="tiny">Arrefecimento (0105)</div><div class="value" id="raceCoolant">--°</div><div class="tiny" id="raceCoolantStatus">AGUARDANDO</div></div>
+       <div class="mini"><div class="tiny">Ar Admissão (010F)</div><div class="value" id="raceIat">--°</div><div class="tiny">IAT</div></div>
+       <div class="mini"><div class="tiny">Tensão Módulo (0142)</div><div class="value" id="raceVolt">--<span class="unit">V</span></div><div class="tiny">ELM327 ATRV</div></div>
+       <div class="mini"><div class="tiny">Trim Curto STFT (0106)</div><div class="value" id="raceStft">--<span class="unit">%</span></div><div class="tiny">SONDA λ</div></div>
+     </div>
+   </div>
+   <div class="card">
+     <div class="cardtitle"><span>CRONÔMETRO DE SESSÃO</span><span class="tiny">TEMPO REAL</span></div>
+     <div class="session">
+       <div class="mini"><div class="tiny">Tempo decorrido</div><div class="value" id="lapTimerDisplay">00:00.0</div></div>
+       <div class="mini"><div class="tiny">Melhor volta</div><div class="value green" id="lapBestDisplay">--:--.-</div></div>
+       <div class="mini"><div class="tiny">Volta atual</div><div class="value" id="lapCountDisplay">01</div></div>
+       <div class="mini"><div class="tiny">V. Máx Sessão</div><div class="value orange" id="sessionMaxSpeed">0 <span class="unit">km/h</span></div></div>
+     </div>
+     <div class="actions" style="margin-top:10px">
+       <button class="btn primary" id="sessionStart">▶ Iniciar</button>
+       <button class="btn" id="sessionLap">⏱ Marcar Volta</button>
+       <button class="btn" id="sessionReset">↺ Zerar</button>
+     </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="page-map">
+ <div class="pagehead">
+   <div><div class="eyebrow">Geolocalização Real · HTML5 Geolocation API</div><div class="heading">Telemetria GPS</div><div class="sub">Coordenadas reais, velocidade por satélite, rumo e traçado da sessão</div></div>
+   <div class="actions">
+     <button class="btn" id="btnClearTrack">Limpar Traçado</button>
+     <button class="btn primary" id="btnStartGps">📡 Ativar GPS Real</button>
+   </div>
+ </div>
+ <div class="card">
+   <div class="map maplarge">
+     <svg id="gpsCanvasSvg" viewBox="0 0 900 340" preserveAspectRatio="none">
+       <polyline id="gpsLivePolyline" fill="none" stroke="#45d49b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points=""/>
+       <circle id="gpsCurrentDot" cx="450" cy="170" r="7" fill="#42a5ff" stroke="#ffffff" stroke-width="2" style="display:none"/>
+     </svg>
+     <div class="maplabel" id="gpsCoordsLabel">GPS INATIVO · Clique em "Ativar GPS Real"</div>
+   </div>
+   <div class="grid3" style="margin-top:12px">
+     <div class="mini"><div class="tiny">Distância Percorrida</div><div class="value" id="gpsDistVal">0,00 <span class="unit">km</span></div></div>
+     <div class="mini"><div class="tiny">Velocidade Satélite</div><div class="value" id="gpsSpeedVal">0 <span class="unit">km/h</span></div></div>
+     <div class="mini"><div class="tiny">Precisão / Altitude</div><div class="value" style="font-size:17px" id="gpsAccVal">-- m · -- m</div></div>
+   </div>
+ </div>
+</section>
+
+<section class="page" id="page-routes">
+ <div class="pagehead">
+   <div><div class="eyebrow">Histórico Local · Armazenamento Persistente</div><div class="heading">Sessões & Percursos Gravados</div><div class="sub">Salve seus trajetos, consumo médio e tempos reais gravados via OBD2 + GPS no navegador</div></div>
+   <button class="btn primary" id="btnSaveCurrentSession">＋ Salvar Sessão Atual</button>
+ </div>
+ <div class="card">
+   <div class="cardtitle"><span>SESSÕES ARMAZENADAS NO DISPOSITIVO</span><span class="tiny" id="savedRoutesCount">0 REGISTROS</span></div>
+   <div class="list" id="savedRoutesList"></div>
+ </div>
+</section>
+
+<section class="page" id="page-obd">
+ <div class="pagehead">
+   <div><div class="eyebrow">KONNWEI KW906 · ELM327 v1.5 Bluetooth 5.0 / Serial</div><div class="heading">Diagnóstico & Terminal OBD2</div><div class="sub">Leitura e limpeza de códigos de falha (DTCs Mode 03/04) e envio direto de comandos AT/PID</div></div>
+   <div class="actions">
+     <button class="btn primary" id="btnReadDtc">🔍 Ler Falhas (Mode 03)</button>
+     <button class="btn danger" id="btnClearDtc">🗑 Apagar Falhas (Mode 04)</button>
+   </div>
+ </div>
+ <div class="grid2">
+   <div class="card">
+     <div class="cardtitle"><span>CÓDIGOS DE FALHA DA ECU (DTC)</span><span class="tiny" id="dtcStatusBadge">SEM LEITURA</span></div>
+     <div class="list" id="dtcList">
+       <div class="listrow"><span class="muted">Conecte o scanner KONNWEI KW906 e clique em "Ler Falhas (Mode 03)".</span></div>
+     </div>
+     <div class="cardtitle" style="margin-top:16px"><span>ENVIAR COMANDO AT / PID MANUAL</span><span class="tiny">ELM327 RAW</span></div>
+     <div style="display:flex;gap:8px">
+       <input class="field" id="rawCmdInput" placeholder="Ex: ATI, ATRV, 010C, 010D, 015E, 0110" style="text-transform:uppercase">
+       <button class="btn primary" id="btnSendRawCmd">Enviar</button>
+     </div>
+   </div>
+   <div class="card">
+     <div class="cardtitle"><span>CONSOLE DE COMUNICAÇÃO KW906</span><button class="btn ghost" id="btnClearLog" style="padding:4px 8px;font-size:10px">Limpar</button></div>
+     <div class="terminal" id="obdTerminal"></div>
+     <div class="sub" style="margin-top:8px">Nota iOS/Safari: O Safari não expõe Web Bluetooth nativamente; no iPhone utilize o navegador <b>Bluefy</b> (App Store) para conectar ao KW906 BLE diretamente neste web app. No PC/Android use Chrome/Edge.</div>
+   </div>
+ </div>
+</section>
+
+<section class="page" id="page-garage">
+ <div class="pagehead">
+   <div><div class="eyebrow">Perfil Técnico Calibrado · Vectra GT 2.0 8V</div><div class="heading">Chevrolet Vectra GT 2.0 8V</div><div class="sub">Transmissão Manual F17-5 Plus WR (Ré para frente com anel de trava)</div></div>
+   <span class="chip">CALIBRAÇÃO ATIVA</span>
+ </div>
+ <div class="grid2">
+   <div class="card">
+     <div class="cardtitle"><span>ESPECIFICAÇÕES DO TREM DE FORÇA</span><span class="tiny">GM FAMÍLIA II + F17</span></div>
+     <div class="grid3">
+       <div class="mini"><div class="tiny">Motor</div><b>2.0 8V Flex</b></div>
+       <div class="mini"><div class="tiny">Potência</div><b>140 CV (E)</b></div>
+       <div class="mini"><div class="tiny">Câmbio</div><b>F17-5 Plus</b></div>
+       <div class="mini"><div class="tiny">Diferencial</div><b>3,94 : 1</b></div>
+       <div class="mini"><div class="tiny">Engate Ré</div><b>Frente / Esq.</b></div>
+       <div class="mini"><div class="tiny">Scanner</div><b>KW906 BLE</b></div>
+     </div>
+     <div class="cardtitle" style="margin-top:16px"><span>TABELA DE RELAÇÕES F17-5 PLUS WR (TEMPO REAL)</span><span class="tiny">SINCRONIZADO</span></div>
+     <table class="ratio-table" id="gearRatioTable">
+       <thead>
+         <tr>
+           <th>Marcha</th>
+           <th>Relação Caixa</th>
+           <th>Relação Total (×3,94)</th>
+           <th>km/h @ 3.000 rpm</th>
+           <th>km/h @ 6.000 rpm</th>
+         </tr>
+       </thead>
+       <tbody id="gearRatioTbody"></tbody>
+     </table>
+   </div>
+
+   <div class="card">
+     <div class="cardtitle"><span>CALIBRAÇÃO DE PNEUS E SINAL DE RÉ</span><span class="tiny">PRECISÃO DO HUD</span></div>
+     <div class="grid2">
+       <div>
+         <label class="tiny">Medida do Pneu (Circunferência)</label>
+         <select class="field" id="tireSizeSelect" style="margin-top:5px">
+           <option value="1.985">205/55 R16 (Original GT · 1.985 mm)</option>
+           <option value="2.012">215/50 R17 (Original GT-X · 2.012 mm)</option>
+           <option value="1.968">195/60 R15 (1.968 mm)</option>
+           <option value="2.035">225/45 R17 (2.035 mm)</option>
+         </select>
+       </div>
+       <div>
+         <label class="tiny">Diferencial Final (Coroa/Pinhão)</label>
+         <select class="field" id="finalDriveSelect" style="margin-top:5px">
+           <option value="3.94">3,94 : 1 (Vectra GT / GT-X 2.0 8V)</option>
+           <option value="4.19">4,19 : 1 (F17 Plus Curto)</option>
+         </select>
+       </div>
+     </div>
+     <div class="list" style="margin-top:14px">
+       <div class="listrow">
+         <span><b>Identificação da Marcha Ré (3,31:1):</b><br><span class="muted">Como a 1ª (3,73:1) e a Ré (3,31:1) possuem engate para frente lado a lado, o protocolo OBD2 padrão não transmite interruptor de ré. Ative o botão "Ré" no topo quando engatada.</span></span>
+       </div>
+       <div class="listrow">
+         <span>Relação Total Atual Calculada (RPM × Circunf. ÷ Vel.)</span>
+         <b class="blue" id="garageLiveRatio">-- : 1</b>
+       </div>
+       <div class="listrow">
+         <span>Marcha Identificada no Momento</span>
+         <b class="green" id="garageLiveGear">N (Neutro)</b>
+       </div>
+     </div>
+   </div>
+ </div>
+</section>
+
+<section class="page" id="page-settings">
+ <div class="pagehead">
+   <div><div class="eyebrow">Configuração do Sistema</div><div class="heading">Ajustes OBD2, Modo Demo & HUD</div><div class="sub">Parâmetros do KONNWEI KW906, modo demonstração completa, combustível e unidades</div></div>
+   <div class="actions">
+     <button class="btn warning" id="headerDemoBtn">🎮 Ativar Modo Demo</button>
+     <span class="chip">VECTRA GT BUILD</span>
+   </div>
+ </div>
+ <div class="settingsgrid">
+  <div class="card settingnav">
+    <button class="btn active" data-setting="obd">KONNWEI KW906 & Demo</button>
+    <button class="btn" data-setting="fuel">Combustível & Consumo</button>
+    <button class="btn" data-setting="transmission">Câmbio F17-5 Plus</button>
+    <button class="btn" data-setting="display">Tela e HUD</button>
+    <button class="btn" data-setting="units">Unidades</button>
+  </div>
+  <div class="card" id="settingContent"></div>
+ </div>
+</section>
+</main>
+</div>
+
+<footer class="footer">
+  <span>VECTRA GT 2.0 8V · CÂMBIO F17-5 PLUS WR (RÉ PARA FRENTE)</span>
+  <span id="footerStatus">SCANNER KW906 AGUARDANDO CONEXÃO</span>
+</footer>
+</div>
+
+<div class="hudwindow" id="hud" style="position:fixed;inset:0;background:#060a10;z-index:30;display:none;flex-direction:column;padding:14px">
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+   <span class="tiny">VECTRA GT · HUD INTEGRADO</span>
+   <button class="btn" id="closeHud">FECHAR ✕</button>
+ </div>
+ <iframe id="hudFrame" style="flex:1;width:100%;border:1px solid var(--line);border-radius:16px;background:#080c11"></iframe>
+</div>
+
+<div class="modalback" id="modal"><div class="modal"><div class="modalhead"><b id="modalTitle">Aviso</b><button class="close" id="modalClose">×</button></div><div id="modalBody" class="sub" style="font-size:12px;line-height:1.6"></div><div class="actions" style="justify-content:flex-end;margin-top:17px"><button class="btn primary" id="modalOk">Entendi</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+const F17_PLUS_SPECS = {
+  model: 'F17-5 Plus WR (Wide Ratio)',
+  reversePosition: 'Frente / Esquerda (com anel de trava)',
+  gears: [
+    { gear: '1', label: '1ª Marcha', ratio: 3.73 },
+    { gear: '2', label: '2ª Marcha', ratio: 1.96 },
+    { gear: '3', label: '3ª Marcha', ratio: 1.32 },
+    { gear: '4', label: '4ª Marcha', ratio: 0.95 },
+    { gear: '5', label: '5ª Marcha (Overdrive)', ratio: 0.76 }
+  ],
+  reverse: { gear: 'R', label: 'Marcha à Ré', ratio: 3.31 },
+  finalDrive: 3.94,
+  tireCircumferenceM: 1.985,
+  displacementL: 2.0,
+  maxRpm: 6500,
+  shiftRpm: 5800
+};
+
+const FUEL_PRESETS = {
+  gasolina: { label: 'Gasolina (AFR 14,7 · 745 g/L)', afr: 14.7, densityGL: 745 },
+  etanol:   { label: 'Etanol (AFR 9,0 · 789 g/L)',   afr: 9.0,  densityGL: 789 },
+  flex:     { label: 'Flex 50/50 (AFR 11,85 · 767 g/L)', afr: 11.85, densityGL: 767 }
+};
+
+const savedConfig = JSON.parse(localStorage.getItem('vectra_gt_config') || '{}');
+if (savedConfig.tireCircumferenceM) F17_PLUS_SPECS.tireCircumferenceM = Number(savedConfig.tireCircumferenceM);
+if (savedConfig.finalDrive) F17_PLUS_SPECS.finalDrive = Number(savedConfig.finalDrive);
+
+const fuelSettings = {
+  type: savedConfig.fuelType || 'gasolina',
+  mode: savedConfig.fuelMode || 'AUTO'
+};
+
+function persistConfig() {
+  localStorage.setItem('vectra_gt_config', JSON.stringify({
+    tireCircumferenceM: F17_PLUS_SPECS.tireCircumferenceM,
+    finalDrive: F17_PLUS_SPECS.finalDrive,
+    fuelType: fuelSettings.type,
+    fuelMode: fuelSettings.mode
+  }));
+}
+
+function computeF17Gear(rpm, speedKmh, reverseSwitchActive) {
+  if (reverseSwitchActive) {
+    return {
+      gear: 'R',
+      label: 'Marcha à Ré (Frente/Esq)',
+      gearRatio: F17_PLUS_SPECS.reverse.ratio,
+      totalRatio: +(F17_PLUS_SPECS.reverse.ratio * F17_PLUS_SPECS.finalDrive).toFixed(2),
+      measuredRatio: speedKmh > 1 ? +(((rpm * (F17_PLUS_SPECS.tireCircumferenceM / 1000) * 60) / speedKmh) / F17_PLUS_SPECS.finalDrive).toFixed(2) : F17_PLUS_SPECS.reverse.ratio,
+      slipPct: 0
+    };
+  }
+
+  if (rpm < 450 || speedKmh < 3) {
+    return {
+      gear: 'N',
+      label: 'Neutro / Embreagem',
+      gearRatio: 0,
+      totalRatio: 0,
+      measuredRatio: 0,
+      slipPct: 0
+    };
+  }
+
+  const tireCircKm = F17_PLUS_SPECS.tireCircumferenceM / 1000;
+  const totalMeasured = (rpm * tireCircKm * 60) / speedKmh;
+  const gearboxMeasured = totalMeasured / F17_PLUS_SPECS.finalDrive;
+
+  let bestMatch = null;
+  let minError = Infinity;
+
+  for (const g of F17_PLUS_SPECS.gears) {
+    const error = Math.abs(gearboxMeasured - g.ratio) / g.ratio;
+    if (error < minError) {
+      minError = error;
+      bestMatch = g;
+    }
+  }
+
+  if (!bestMatch || minError > 0.16) {
+    return {
+      gear: 'N',
+      label: 'Transição / Embreagem',
+      gearRatio: 0,
+      totalRatio: +totalMeasured.toFixed(2),
+      measuredRatio: +gearboxMeasured.toFixed(2),
+      slipPct: Math.round(minError * 100)
+    };
+  }
+
+  return {
+    gear: bestMatch.gear,
+    label: bestMatch.label,
+    gearRatio: bestMatch.ratio,
+    totalRatio: +(bestMatch.ratio * F17_PLUS_SPECS.finalDrive).toFixed(2),
+    measuredRatio: +gearboxMeasured.toFixed(2),
+    slipPct: Math.round(minError * 100)
+  };
+}
+
+function calcTheoreticalSpeed(rpm, gearRatio) {
+  const tireCircKm = F17_PLUS_SPECS.tireCircumferenceM / 1000;
+  return Math.round((rpm * tireCircKm * 60) / (gearRatio * F17_PLUS_SPECS.finalDrive));
+}
+
+const telemetry = {
+  connected: false,
+  demoActive: false,
+  transport: null,
+  deviceName: 'KONNWEI KW906',
+  elmVersion: '--',
+  protocol: '--',
+  rpm: 0,
+  speed: 0,
+  coolantTemp: null,
+  intakeTemp: null,
+  throttlePos: null,
+  engineLoad: null,
+  timingAdvance: null,
+  mapKpa: null,
+  mafGs: null,
+  ecuFuelRateLh: null,
+  stft: null,
+  voltage: null,
+  reverseActive: false,
+  gearInfo: { gear: 'N', label: 'Neutro', gearRatio: 0, totalRatio: 0, measuredRatio: 0, slipPct: 0 },
+  fuel: {
+    rateLh: 0,
+    instantKml: null,
+    cutoff: false,
+    avgKml: null,
+    totalLiters: 0,
+    totalKm: 0,
+    source: 'AGUARDANDO',
+    lastTickMs: null
+  },
+  dtcs: [],
+  gps: {
+    active: false,
+    speedKmh: 0,
+    lat: -19.9365,
+    lon: -43.9725,
+    altitude: 865,
+    accuracy: 6,
+    heading: 38,
+    distanceKm: 0,
+    points: []
+  },
+  accel: { lonG: 0, latG: 0 },
+  session: {
+    running: false,
+    startTime: 0,
+    elapsedMs: 0,
+    bestLapMs: null,
+    lapCount: 1,
+    maxSpeed: 0
+  }
+};
+
+function estimateAirMassFlowGs() {
+  if (telemetry.rpm <= 0 || telemetry.mapKpa === null) return null;
+  const tempK = (telemetry.intakeTemp !== null ? telemetry.intakeTemp : 28) + 273.15;
+  const ve = telemetry.throttlePos !== null && telemetry.throttlePos > 65 ? 0.84 : 0.72;
+  const cyclesPerSec = (telemetry.rpm / 60) / 2;
+  const volLiterPerSec = cyclesPerSec * (F17_PLUS_SPECS.displacementL / 2) * ve;
+  const molesPerSec = (telemetry.mapKpa * volLiterPerSec) / (8.314 * tempK);
+  return molesPerSec * 28.97;
+}
+
+function updateFuelMetrics(nowMs) {
+  const dtHours = telemetry.fuel.lastTickMs ? Math.min(0.05, Math.max(0, (nowMs - telemetry.fuel.lastTickMs) / 3600000)) : 0;
+  telemetry.fuel.lastTickMs = nowMs;
+
+  const preset = FUEL_PRESETS[fuelSettings.type] || FUEL_PRESETS.gasolina;
+  const isDecelCutoff =
+    (telemetry.throttlePos !== null && telemetry.throttlePos <= 3) &&
+    telemetry.rpm > 1550 &&
+    telemetry.speed > 18 &&
+    telemetry.gearInfo.gear !== 'N';
+
+  let flowLh = 0;
+  let source = 'SEM DADOS';
+
+  if (isDecelCutoff) {
+    flowLh = 0;
+    source = 'CUT-OFF';
+  } else if ((fuelSettings.mode === 'AUTO' || fuelSettings.mode === 'PID5E') && telemetry.ecuFuelRateLh !== null) {
+    flowLh = Math.max(0, telemetry.ecuFuelRateLh);
+    source = 'PID 015E';
+  } else if ((fuelSettings.mode === 'AUTO' || fuelSettings.mode === 'MAF') && telemetry.mafGs !== null && telemetry.mafGs > 0) {
+    flowLh = (telemetry.mafGs * 3600) / (preset.afr * preset.densityGL);
+    source = 'MAF 0110';
+  } else if (telemetry.rpm > 0 && telemetry.mapKpa !== null) {
+    const estMaf = estimateAirMassFlowGs();
+    if (estMaf !== null) {
+      flowLh = (estMaf * 3600) / (preset.afr * preset.densityGL);
+      source = 'MAP/IAT/RPM';
+    }
+  }
+
+  telemetry.fuel.cutoff = isDecelCutoff;
+  telemetry.fuel.rateLh = +flowLh.toFixed(2);
+  telemetry.fuel.source = source;
+
+  const activeSpeedKmh = telemetry.speed > 0.5 ? telemetry.speed : (telemetry.gps.active && telemetry.gps.speedKmh > 1 ? telemetry.gps.speedKmh : 0);
+
+  if (!telemetry.connected && !telemetry.demoActive && !telemetry.gps.active && telemetry.rpm === 0 && activeSpeedKmh === 0) {
+    telemetry.fuel.instantKml = null;
+  } else if (isDecelCutoff) {
+    telemetry.fuel.instantKml = 99.9;
+  } else if (activeSpeedKmh >= 4 && flowLh > 0.05) {
+    telemetry.fuel.instantKml = +(activeSpeedKmh / flowLh).toFixed(1);
+  } else {
+    telemetry.fuel.instantKml = null;
+  }
+
+  if (dtHours > 0 && (telemetry.connected || telemetry.demoActive || telemetry.gps.active) && (activeSpeedKmh > 0.5 || flowLh > 0.1)) {
+    const stepKm = activeSpeedKmh * dtHours;
+    const stepLiters = flowLh * dtHours;
+    telemetry.fuel.totalKm += stepKm;
+    telemetry.fuel.totalLiters += stepLiters;
+    if (telemetry.fuel.totalLiters > 0.001 && telemetry.fuel.totalKm > 0.005) {
+      telemetry.fuel.avgKml = +(telemetry.fuel.totalKm / telemetry.fuel.totalLiters).toFixed(1);
+    }
+  }
+}
+
+function resetFuelAverage() {
+  telemetry.fuel.totalKm = 0;
+  telemetry.fuel.totalLiters = 0;
+  telemetry.fuel.avgKml = null;
+  toast('Média de consumo zerada.');
+}
+
+function fmtKml(val) {
+  if (val === null || val === undefined || Number.isNaN(val)) return '--';
+  if (val >= 99.9) return 'CUT';
+  return val.toFixed(1).replace('.', ',');
+}
+
+let demoIntervalId = null;
+let demoPhase = 0;
+
+function updateDemoTick() {
+  demoPhase += 0.12;
+  const gearSequence = [
+    { gear: '1', ratio: 3.73, baseRpm: 3900 },
+    { gear: '2', ratio: 1.96, baseRpm: 4200 },
+    { gear: '3', ratio: 1.32, baseRpm: 3650 },
+    { gear: '4', ratio: 0.95, baseRpm: 3150 },
+    { gear: '5', ratio: 0.76, baseRpm: 2750 },
+    { gear: '3', ratio: 1.32, baseRpm: 2150 }
+  ];
+  const stepIdx = Math.floor(demoPhase) % gearSequence.length;
+  const gSpec = gearSequence[stepIdx];
+  const wave = Math.sin(demoPhase * 2.2);
+
+  const rpm = Math.round(Math.min(6250, Math.max(1150, gSpec.baseRpm + wave * 680)));
+  const speed = Math.max(12, calcTheoreticalSpeed(rpm, gSpec.ratio));
+  const isDecel = stepIdx === 5 && wave < -0.25;
+  const throttle = isDecel ? 0 : Math.round(Math.min(92, Math.max(14, 46 + wave * 34)));
+  const mapKpa = isDecel ? 26 : Math.round(Math.min(96, Math.max(32, 54 + throttle * 0.42)));
+  const mafGs = +(speed * 0.34 + (rpm / 1000) * 3.8).toFixed(1);
+
+  telemetry.rpm = rpm;
+  telemetry.speed = speed;
+  telemetry.throttlePos = throttle;
+  telemetry.engineLoad = isDecel ? 8 : Math.round(Math.min(95, 22 + throttle * 0.7));
+  telemetry.mapKpa = mapKpa;
+  telemetry.mafGs = mafGs;
+  telemetry.ecuFuelRateLh = null;
+  telemetry.coolantTemp = Math.round(88 + Math.sin(demoPhase * 0.4) * 3);
+  telemetry.intakeTemp = Math.round(29 + Math.cos(demoPhase * 0.5) * 2);
+  telemetry.timingAdvance = isDecel ? 24.5 : +(14 + (6000 - rpm) / 500).toFixed(1);
+  telemetry.stft = +(Math.sin(demoPhase * 1.7) * 2.4).toFixed(1);
+  telemetry.voltage = +(13.9 + Math.cos(demoPhase * 0.8) * 0.25).toFixed(1);
+  telemetry.accel.lonG = isDecel ? -0.34 : +(wave * 0.28).toFixed(2);
+  telemetry.accel.latG = +(Math.cos(demoPhase * 1.3) * 0.22).toFixed(2);
+
+  const dLat = Math.cos(demoPhase * 0.6) * 0.00045;
+  const dLon = Math.sin(demoPhase * 0.6) * 0.00055;
+  telemetry.gps.lat += dLat;
+  telemetry.gps.lon += dLon;
+  telemetry.gps.speedKmh = speed;
+  telemetry.gps.heading = Math.round((Math.atan2(dLon, dLat) * 180 / Math.PI + 360) % 360);
+  telemetry.gps.distanceKm += speed * (0.25 / 3600);
+  telemetry.gps.points.push({ lat: telemetry.gps.lat, lon: telemetry.gps.lon });
+  if (telemetry.gps.points.length > 60) telemetry.gps.points.shift();
+
+  if (telemetry.fuel.avgKml === null) {
+    telemetry.fuel.totalKm = 12.4;
+    telemetry.fuel.totalLiters = 1.18;
+    telemetry.fuel.avgKml = 10.5;
+  }
+
+  syncMapVisuals();
+}
+
+function setDemoMode(enable) {
+  if (enable) {
+    if (telemetry.connected) {
+      obd.disconnect();
+    }
+    telemetry.demoActive = true;
+    telemetry.deviceName = 'MODO DEMO · VECTRA GT';
+    telemetry.protocol = 'SIMULADOR INTERATIVO';
+    telemetry.dtcs = ['P0135', 'P0420'];
+    if (!telemetry.session.running) {
+      telemetry.session.running = true;
+      telemetry.session.startTime = performance.now();
+      $('#sessionStart').textContent = '⏸ Pausar';
+    }
+    renderDTCList();
+    updateConnectionUI();
+    updateDemoTick();
+    clearInterval(demoIntervalId);
+    demoIntervalId = setInterval(updateDemoTick, 250);
+    toast('Modo Demo ativado: todas as funções, mapas e telemetria estão em demonstração.');
+  } else {
+    telemetry.demoActive = false;
+    clearInterval(demoIntervalId);
+    demoIntervalId = null;
+    telemetry.deviceName = 'KONNWEI KW906';
+    telemetry.protocol = '--';
+    telemetry.rpm = 0;
+    telemetry.speed = 0;
+    telemetry.throttlePos = null;
+    telemetry.engineLoad = null;
+    telemetry.mapKpa = null;
+    telemetry.mafGs = null;
+    telemetry.coolantTemp = null;
+    telemetry.intakeTemp = null;
+    telemetry.timingAdvance = null;
+    telemetry.stft = null;
+    telemetry.voltage = null;
+    telemetry.dtcs = [];
+    renderDTCList();
+    updateConnectionUI();
+    toast('Modo Demo encerrado.');
+  }
+  if (currentSettingTab === 'obd') setSetting('obd');
+}
+
+const hudChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('vectra_gt_obd_sync') : null;
+
+if (new URLSearchParams(location.search).get('hud') === '1') {
+  const params = new URLSearchParams(location.search);
+  const order = ['COMFORT', 'STREET', 'RACE', 'TRACK'];
+  let mode = (params.get('mode') || 'STREET').toUpperCase();
+  if (!order.includes(mode)) mode = 'STREET';
+
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#070a0f;color:#f2f5f8;font-family:Inter,system-ui,-apple-system,sans-serif}
+    body.hud-standalone{
+      --m-accent:#47c4ff;--m-accent2:#f2b84b;--m-glow:rgba(71,196,255,.22);
+      --m-bg-1:#070b11;--m-bg-2:#0f1722;
+      --morph-ease:cubic-bezier(0.22,1,0.36,1);--morph-dur:680ms;
+      display:grid;grid-template-rows:48px 1fr 28px;padding:12px 18px;gap:10px;
+      background:radial-gradient(ellipse at 50% 45%,var(--m-glow),transparent 62%),linear-gradient(165deg,var(--m-bg-2),var(--m-bg-1));
+      transition:background var(--morph-dur) var(--morph-ease);
+    }
+    body.hud-standalone[data-mode="COMFORT"]{--m-accent:#6ab7ff;--m-accent2:#e59d6c;--m-glow:rgba(229,157,108,.24);--m-bg-1:#080d14;--m-bg-2:#121b28}
+    body.hud-standalone[data-mode="STREET"]{--m-accent:#47c4ff;--m-accent2:#f2b84b;--m-glow:rgba(71,196,255,.22);--m-bg-1:#070b11;--m-bg-2:#0f1722}
+    body.hud-standalone[data-mode="RACE"]{--m-accent:#f2f5f8;--m-accent2:#ff5d55;--m-glow:rgba(242,245,248,.16);--m-bg-1:#07080a;--m-bg-2:#121419}
+    body.hud-standalone[data-mode="TRACK"]{--m-accent:#ff7a29;--m-accent2:#39d98a;--m-glow:rgba(255,122,41,.26);--m-bg-1:#060709;--m-bg-2:#111216}
+    .hud-top,.hud-bot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .hud-pills{display:flex;gap:6px}
+    .hud-pills button{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:#9aa8b8;border-radius:999px;padding:6px 12px;font-size:10px;font-weight:800;letter-spacing:.1em}
+    .hud-pills button.active{background:var(--m-accent);border-color:var(--m-accent);color:#060b11;box-shadow:0 0 18px var(--m-glow)}
+    .cockpit-morph-stage{height:100%!important;margin-top:0!important}
+  </style>`);
+
+  document.body.className = 'hud-standalone';
+  document.body.dataset.mode = mode;
+  document.body.innerHTML = `
+    <header class="hud-top">
+      <div class="brand"><div class="logo">V</div><div>VECTRA GT <span style="color:var(--m-accent)">HUD</span></div></div>
+      <div class="hud-pills" id="hudPills"></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="tiny" id="hudConnState" style="color:#ff626d">KW906 OFF</span>
+        <span class="clock" id="hudClock">--:--</span>
+      </div>
+    </header>
+    <div class="cockpit-morph-stage" id="hudMorphStage">
+      <div class="stage-grid-bg"></div>
+      <div class="m-comp" id="morph-left-pod"><div class="pod-ambient-glow"></div><div class="race-left-dial-marks"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-dasharray="3 9"/><text x="42" y="152" fill="#9aa4b0" font-size="10" font-weight="700">0</text><text x="26" y="118" fill="#d8dee6" font-size="10" font-weight="700">40</text><text x="34" y="76" fill="#d8dee6" font-size="10" font-weight="700">80</text><text x="68" y="42" fill="#d8dee6" font-size="10" font-weight="700">120</text><text x="122" y="42" fill="#d8dee6" font-size="10" font-weight="700">160</text><text x="152" y="84" fill="#d8dee6" font-size="10" font-weight="700">200</text><text x="142" y="152" fill="#ff6b63" font-size="10" font-weight="700">240</text></svg></div></div>
+      <div class="m-comp" id="morph-center-pod"><div class="concentric-rings"></div><div class="race-power-arc"><svg viewBox="0 0 240 240"><path d="M 48 188 A 96 96 0 0 0 192 188" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="6" stroke-linecap="round"/><path d="M 120 216 A 96 96 0 0 0 184 194" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/></svg></div></div>
+      <div class="m-comp" id="morph-right-pod"><div class="pod-ambient-glow"></div></div>
+      <div class="m-comp" id="morph-rpm-bar"><div class="rpm-shift-leds" id="rpmShiftLeds"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="rpm-track"><div class="rpm-fill" id="morphRpmFill"></div><div class="rpm-scale-numbers"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span style="color:#ff453a">6.5</span></div></div></div>
+      <div class="m-comp" id="morph-speed"><div class="speed-limit-sign" id="hudRatioBadge">--</div><div class="speed-num" id="morphSpeedVal">0</div><div class="speed-unit">KM/H</div></div>
+      <div class="m-comp" id="morph-gear"><div class="gear-main-char" id="morphGearVal">N</div><div class="gear-manual-grid" id="gearManualGrid"><span data-g="R" class="rev">R</span><span data-g="1">1</span><span data-g="3">3</span><span data-g="5">5</span><span data-g="2">2</span><span data-g="4">4</span></div></div>
+      <div class="m-comp" id="morph-visual-core">
+        <div class="vis-layer vis-map"><svg viewBox="0 0 320 220" preserveAspectRatio="none"><path d="M-10 190 L95 145 L155 155 L210 85 L330 45" stroke="#2c4157" stroke-width="20" fill="none"/><polygon points="155,140 146,162 155,157 164,162" fill="#ffffff"/></svg></div>
+        <div class="vis-layer vis-car-gearbox"><div class="tiny" style="color:#ff7a29;font-weight:800">F17-5 PLUS WR</div><div class="tiny" id="hudGateRatio">Relação: -- : 1</div></div>
+        <div class="vis-layer vis-comfort-wave"><svg viewBox="0 0 300 60" preserveAspectRatio="none"><path d="M 10 34 Q 80 14, 150 32 T 290 28" fill="none" stroke="#6ab7ff" stroke-width="2.5"/></svg></div>
+      </div>
+      <div class="m-comp" id="morph-metrics-left"></div>
+      <div class="m-comp" id="morph-metrics-right"></div>
+      <div class="m-comp" id="morph-metrics-bottom"><span id="hudBotFuel">Inst. <b>-- km/L</b> · Média <b>-- km/L</b></span><span id="hudBotGear">F17-5 Plus <b style="color:var(--m-accent)">N</b></span><span id="hudBotRpm">RPM <b>0</b></span></div>
+    </div>
+    <footer class="hud-bot"><span class="tiny">VECTRA GT 2.0 8V · F17-5 PLUS WR</span><span class="tiny">DESLIZE OU SETAS ← →</span><span class="tiny">TELEMETRIA REAL OBD2 + CONSUMO</span></footer>
+  `;
+
+  function setHudMode(next) {
+    mode = next;
+    document.body.dataset.mode = mode;
+    $('#hudPills').innerHTML = order.map(m => `<button data-m="${m}" class="${m === mode ? 'active' : ''}">${m}</button>`).join('');
+  }
+  $('#hudPills').onclick = e => { const b = e.target.closest('button[data-m]'); if (b) setHudMode(b.dataset.m); };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const i = order.indexOf(mode), d = e.key === 'ArrowRight' ? 1 : -1;
+      setHudMode(order[(i + d + order.length) % order.length]);
+    }
+  });
+  let sx = 0;
+  $('#hudMorphStage').addEventListener('pointerdown', e => sx = e.clientX);
+  $('#hudMorphStage').addEventListener('pointerup', e => {
+    const dx = e.clientX - sx;
+    if (Math.abs(dx) > 45) {
+      const i = order.indexOf(mode);
+      setHudMode(order[(i + (dx < 0 ? 1 : -1) + order.length) % order.length]);
+    }
+  });
+
+  setHudMode(mode);
+  setInterval(() => { $('#hudClock').textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }, 1000);
+
+  if (hudChannel) {
+    hudChannel.onmessage = ({ data }) => {
+      $('#hudConnState').textContent = data.connected ? 'KW906 ONLINE' : (data.demoActive ? 'MODO DEMO' : 'KW906 OFF');
+      $('#hudConnState').style.color = data.connected ? '#45d49b' : (data.demoActive ? '#ffad55' : '#ff626d');
+      $('#morphSpeedVal').textContent = Math.round(data.speed);
+      $('#morphGearVal').textContent = data.gearInfo.gear;
+      $('#hudRatioBadge').textContent = data.gearInfo.gearRatio ? data.gearInfo.gearRatio.toFixed(2) : '--';
+      $$('#gearManualGrid span').forEach(sp => sp.classList.toggle('active', sp.dataset.g === data.gearInfo.gear));
+      const rpmPct = Math.min(100, Math.max(0, (data.rpm / F17_PLUS_SPECS.maxRpm) * 100));
+      $('#morphRpmFill').style.width = rpmPct.toFixed(1) + '%';
+      $('#hudBotRpm').innerHTML = `RPM <b>${Math.round(data.rpm)}</b>`;
+      $('#hudBotGear').innerHTML = `F17-5 Plus <b style="color:var(--m-accent)">${data.gearInfo.label}</b>`;
+      $('#hudBotFuel').innerHTML = `Inst. <b style="color:#45d49b">${data.fuel.instantStr} km/L</b> · Média <b style="color:var(--m-accent)">${data.fuel.avgStr} km/L</b>`;
+      $('#hudGateRatio').textContent = `Relação: ${data.gearInfo.gearRatio ? data.gearInfo.gearRatio.toFixed(2) : '--'} : 1`;
+
+      const L = $('#morph-metrics-left'), R = $('#morph-metrics-right');
+      L.innerHTML = `<div class="metric-stack">
+        <div class="metric-line"><span>Consumo Inst.</span><b style="color:#45d49b">${data.fuel.instantStr} km/L</b></div>
+        <div class="metric-line"><span>Média Consumo</span><b style="color:#47c4ff">${data.fuel.avgStr} km/L</b></div>
+        <div class="metric-line"><span>Fluxo (L/h)</span><b>${data.fuel.rateLh.toFixed(2).replace('.', ',')} L/h</b></div>
+      </div>`;
+      R.innerHTML = `<div class="metric-stack">
+        <div class="metric-line"><span>Água (0105)</span><b>${data.coolantTemp !== null ? data.coolantTemp + ' °C' : '--'}</b></div>
+        <div class="metric-line"><span>MAP (010B)</span><b>${data.mapKpa !== null ? data.mapKpa + ' kPa' : '--'}</b></div>
+        <div class="metric-line"><span>Bateria</span><b>${data.voltage ? data.voltage.toFixed(1) + ' V' : '-- V'}</b></div>
+      </div>`;
+    };
+  }
+  return;
+}
+
+class KonnweiKW906Driver {
+  constructor() {
+    this.device = null;
+    this.server = null;
+    this.txChar = null;
+    this.rxChar = null;
+    this.serialPort = null;
+    this.serialWriter = null;
+    this.serialReader = null;
+    this.rxBuffer = '';
+    this.pendingResolve = null;
+    this.polling = false;
+    this.commandQueue = Promise.resolve();
+    this._onGattDisconnect = null;
+    this._onRxValueChanged = null;
+  }
+
+  log(msg, type = 'INFO') {
+    const term = $('#obdTerminal');
+    if (!term) return;
+    const ts = new Date().toLocaleTimeString('pt-BR', { hour12: false });
+    const color = type === 'TX' ? '#42a5ff' : type === 'RX' ? '#45d49b' : type === 'ERR' ? '#ff626d' : '#ffad55';
+    term.insertAdjacentHTML('beforeend', `<div><span style="color:#6c7d90">[${ts}]</span> <span style="color:${color}">[${type}]</span> ${msg}</div>`);
+    term.scrollTop = term.scrollHeight;
+  }
+
+  formatBleError(err) {
+    if (!err) return 'Erro desconhecido';
+    if (typeof err === 'string') return err;
+    const parts = [
+      err.name,
+      err.message,
+      err.code !== undefined ? `code=${err.code}` : null
+    ].filter(Boolean);
+    if (parts.length) return parts.join(' — ');
+    try {
+      const json = JSON.stringify(err);
+      if (json && json !== '{}') return json;
+    } catch (_) {}
+    return String(err);
+  }
+
+  async connectBLE() {
+    if (!navigator.bluetooth) {
+      modal(
+        'Web Bluetooth não suportado neste navegador',
+        'No iPhone (iOS/Safari), a Apple bloqueia Web Bluetooth nativo. Instale o navegador "Bluefy" na App Store e abra este painel nele para conectar ao KW906 BLE. No Windows/Mac/Android utilize Google Chrome ou Microsoft Edge.'
+      );
+      return;
+    }
+
+    const uartServices = [
+      '0000ffe0-0000-1000-8000-00805f9b34fb', // FFE0 / FFE1 (UART BLE comum em ELM327/KW906)
+      '0000fff0-0000-1000-8000-00805f9b34fb', // FFF0 / FFF1 / FFF2
+      '6e400001-b5a3-f393-e0a9-e50e24dcca9e'  // Nordic UART Service (NUS)
+    ];
+
+    try {
+      if (telemetry.demoActive) setDemoMode(false);
+      this.polling = false;
+      this.rxBuffer = '';
+      this.rxChar = null;
+      this.txChar = null;
+
+      this.log('Solicitando dispositivo BLE (KONNWEI KW906)...', 'INFO');
+
+      const requestOptions = {
+        optionalServices: uartServices,
+        filters: [
+          { namePrefix: 'KONNWEI' },
+          { namePrefix: 'KW906' },
+          { namePrefix: 'OBD' },
+          { namePrefix: 'ELM' },
+          { namePrefix: 'V-LINK' },
+          { namePrefix: 'VGATE' }
+        ]
+      };
+
+      let device;
+      try {
+        device = await navigator.bluetooth.requestDevice(requestOptions);
+      } catch (filterErr) {
+        if (filterErr && filterErr.name === 'NotFoundError') {
+          this.log('Nenhum nome filtrado selecionado; abrindo seletor amplo BLE...', 'INFO');
+          device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: uartServices
+          });
+        } else {
+          throw filterErr;
+        }
+      }
+
+      this.device = device;
+      telemetry.deviceName = device.name || 'KONNWEI KW906';
+
+      if (this._onGattDisconnect) {
+        device.removeEventListener('gattserverdisconnected', this._onGattDisconnect);
+      }
+      this._onGattDisconnect = () => this.handleDisconnect();
+      device.addEventListener('gattserverdisconnected', this._onGattDisconnect);
+
+      this.log(`Conectando ao GATT Server de ${telemetry.deviceName}...`, 'INFO');
+      this.server = device.gatt.connected ? device.gatt : await device.gatt.connect();
+
+      await new Promise(r => setTimeout(r, 250));
+
+      for (const uuid of uartServices) {
+        try {
+          const service = await this.server.getPrimaryService(uuid);
+          const chars = await service.getCharacteristics();
+
+          const duplex = chars.find(
+            c => (c.properties.notify || c.properties.indicate) &&
+                 (c.properties.write || c.properties.writeWithoutResponse)
+          );
+
+          if (duplex) {
+            this.rxChar = duplex;
+            this.txChar = duplex;
+          } else {
+            const rx = chars.find(c => c.properties.notify || c.properties.indicate);
+            const tx = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
+            if (rx && tx) {
+              this.rxChar = rx;
+              this.txChar = tx;
+            }
+          }
+
+          if (this.rxChar && this.txChar) {
+            this.log(`Canal UART BLE localizado no serviço ${uuid}`, 'INFO');
+            break;
+          }
+        } catch (_) {}
+      }
+
+      if (!this.rxChar || !this.txChar) {
+        throw new Error('Nenhuma característica UART BLE (FFE0/FFF0/NUS) encontrada no scanner.');
+      }
+
+      await this.rxChar.startNotifications();
+      if (this._onRxValueChanged) {
+        this.rxChar.removeEventListener('characteristicvaluechanged', this._onRxValueChanged);
+      }
+      this._onRxValueChanged = event => {
+        const chunk = new TextDecoder().decode(event.target.value);
+        this.onDataReceived(chunk);
+      };
+      this.rxChar.addEventListener('characteristicvaluechanged', this._onRxValueChanged);
+
+      telemetry.connected = true;
+      telemetry.transport = 'BLE';
+      updateConnectionUI();
+      await this.initializeELM327();
+    } catch (err) {
+      const msg = this.formatBleError(err);
+      this.log(`Falha na conexão BLE: ${msg}`, 'ERR');
+      toast('Falha ao conectar BLE: ' + msg);
+    }
+  }
+
+  async connectSerial() {
+    if (!('serial' in navigator)) {
+      modal('Web Serial não disponível', 'Utilize Google Chrome ou Microsoft Edge no computador para conectar via porta COM Bluetooth (SPP) do KONNWEI KW906.');
+      return;
+    }
+    try {
+      if (telemetry.demoActive) setDemoMode(false);
+      this.serialPort = await navigator.serial.requestPort();
+      await this.serialPort.open({ baudRate: 38400 });
+      this.serialWriter = this.serialPort.writable.getWriter();
+      telemetry.connected = true;
+      telemetry.transport = 'SERIAL';
+      telemetry.deviceName = 'KW906 (Serial SPP)';
+      updateConnectionUI();
+      this.readSerialLoop();
+      await this.initializeELM327();
+    } catch (err) {
+      const msg = this.formatBleError(err);
+      this.log(`Erro Serial: ${msg}`, 'ERR');
+      toast('Erro na porta serial: ' + msg);
+    }
+  }
+
+  async readSerialLoop() {
+    const decoder = new TextDecoder();
+    while (this.serialPort && this.serialPort.readable) {
+      this.serialReader = this.serialPort.readable.getReader();
+      try {
+        while (true) {
+          const { value, done } = await this.serialReader.read();
+          if (done) break;
+          if (value) this.onDataReceived(decoder.decode(value));
+        }
+      } catch (e) {
+        this.log('Leitura serial interrompida: ' + this.formatBleError(e), 'ERR');
+      } finally {
+        this.serialReader.releaseLock();
+      }
+    }
+  }
+
+  onDataReceived(chunk) {
+    this.rxBuffer += chunk;
+    if (this.rxBuffer.includes('>')) {
+      const fullResponse = this.rxBuffer.replace(/>/g, '').trim();
+      this.rxBuffer = '';
+      if (this.pendingResolve) {
+        const resolve = this.pendingResolve;
+        this.pendingResolve = null;
+        resolve(fullResponse);
+      }
+    }
+  }
+
+  sendCommand(cmd, timeoutMs = 1500) {
+    this.commandQueue = this.commandQueue.then(() => new Promise(async (resolve) => {
+      if (!telemetry.connected) return resolve('');
+      this.rxBuffer = '';
+      const payload = new TextEncoder().encode(cmd + '\r');
+      this.log(cmd, 'TX');
+
+      const timer = setTimeout(() => {
+        if (this.pendingResolve) {
+          this.pendingResolve = null;
+          resolve('TIMEOUT');
+        }
+      }, timeoutMs);
+
+      this.pendingResolve = (res) => {
+        clearTimeout(timer);
+        this.log(res.replace(/\r|\n/g, ' '), 'RX');
+        resolve(res);
+      };
+
+      try {
+        if (telemetry.transport === 'BLE' && this.txChar) {
+          if (this.txChar.properties.writeWithoutResponse) {
+            await this.txChar.writeValueWithoutResponse(payload);
+          } else {
+            await this.txChar.writeValue(payload);
+          }
+        } else if (telemetry.transport === 'SERIAL' && this.serialWriter) {
+          await this.serialWriter.write(payload);
+        }
+      } catch (err) {
+        clearTimeout(timer);
+        this.pendingResolve = null;
+        this.log(`Erro ao enviar ${cmd}: ${this.formatBleError(err)}`, 'ERR');
+        resolve('');
+      }
+    }));
+    return this.commandQueue;
+  }
+
+  async initializeELM327() {
+    this.log('Inicializando protocolo ELM327 v1.5 para ECU Chevrolet Vectra GT...', 'INFO');
+    await this.sendCommand('ATZ', 2000);
+    await this.sendCommand('ATE0');
+    await this.sendCommand('ATL0');
+    await this.sendCommand('ATS0');
+    await this.sendCommand('ATH0');
+    const ver = await this.sendCommand('ATI');
+    telemetry.elmVersion = ver || 'ELM327 v1.5';
+    await this.sendCommand('ATSP0');
+    const voltRaw = await this.sendCommand('ATRV');
+    const voltMatch = voltRaw.match(/(\d+\.\d+)/);
+    if (voltMatch) telemetry.voltage = parseFloat(voltMatch[1]);
+
+    const pid00 = await this.sendCommand('0100', 3000);
+    if (pid00.includes('4100')) {
+      const proto = await this.sendCommand('ATDP');
+      telemetry.protocol = proto || 'OBDII Auto';
+      this.log(`ECU Vectra GT conectada! Protocolo: ${telemetry.protocol}`, 'INFO');
+      toast('KONNWEI KW906 conectado à ECU do Vectra GT!');
+      this.startPollingLoop();
+    } else {
+      this.log('ECU não respondeu ao PID 0100. Verifique se a chave de ignição está ligada (Estágio II).', 'ERR');
+      toast('Ligue a ignição do Vectra GT para ler a ECU.');
+    }
+  }
+
+  parseHexBytes(raw, expectedHeader) {
+    const clean = raw.replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
+    const idx = clean.indexOf(expectedHeader);
+    if (idx === -1) return null;
+    const hex = clean.slice(idx + expectedHeader.length);
+    const bytes = [];
+    for (let i = 0; i < hex.length; i += 2) {
+      bytes.push(parseInt(hex.slice(i, i + 2), 16));
+    }
+    return bytes;
+  }
+
+  async startPollingLoop() {
+    if (this.polling) return;
+    this.polling = true;
+    let slowCounter = 0;
+
+    while (this.polling && telemetry.connected) {
+      const rpmRaw = await this.sendCommand('010C');
+      const rpmBytes = this.parseHexBytes(rpmRaw, '410C');
+      if (rpmBytes && rpmBytes.length >= 2) {
+        telemetry.rpm = ((rpmBytes[0] * 256) + rpmBytes[1]) / 4;
+      }
+
+      const spdRaw = await this.sendCommand('010D');
+      const spdBytes = this.parseHexBytes(spdRaw, '410D');
+      if (spdBytes && spdBytes.length >= 1) {
+        telemetry.speed = spdBytes[0];
+      }
+
+      const tpsRaw = await this.sendCommand('0111');
+      const tpsBytes = this.parseHexBytes(tpsRaw, '4111');
+      if (tpsBytes && tpsBytes.length >= 1) {
+        telemetry.throttlePos = Math.round((tpsBytes[0] * 100) / 255);
+      }
+
+      slowCounter++;
+      if (slowCounter >= 4) {
+        slowCounter = 0;
+
+        const frRaw = await this.sendCommand('015E', 900);
+        const frBytes = this.parseHexBytes(frRaw, '415E');
+        if (frBytes && frBytes.length >= 2) {
+          telemetry.ecuFuelRateLh = ((frBytes[0] * 256) + frBytes[1]) * 0.05;
+        }
+
+        const mafRaw = await this.sendCommand('0110', 900);
+        const mafBytes = this.parseHexBytes(mafRaw, '4110');
+        if (mafBytes && mafBytes.length >= 2) {
+          telemetry.mafGs = ((mafBytes[0] * 256) + mafBytes[1]) / 100;
+        }
+
+        const ectRaw = await this.sendCommand('0105');
+        const ectBytes = this.parseHexBytes(ectRaw, '4105');
+        if (ectBytes && ectBytes.length >= 1) telemetry.coolantTemp = ectBytes[0] - 40;
+
+        const iatRaw = await this.sendCommand('010F');
+        const iatBytes = this.parseHexBytes(iatRaw, '410F');
+        if (iatBytes && iatBytes.length >= 1) telemetry.intakeTemp = iatBytes[0] - 40;
+
+        const mapRaw = await this.sendCommand('010B');
+        const mapBytes = this.parseHexBytes(mapRaw, '410B');
+        if (mapBytes && mapBytes.length >= 1) telemetry.mapKpa = mapBytes[0];
+
+        const loadRaw = await this.sendCommand('0104');
+        const loadBytes = this.parseHexBytes(loadRaw, '4104');
+        if (loadBytes && loadBytes.length >= 1) telemetry.engineLoad = Math.round((loadBytes[0] * 100) / 255);
+
+        const ignRaw = await this.sendCommand('010E');
+        const ignBytes = this.parseHexBytes(ignRaw, '410E');
+        if (ignBytes && ignBytes.length >= 1) telemetry.timingAdvance = +((ignBytes[0] / 2) - 64).toFixed(1);
+
+        const stftRaw = await this.sendCommand('0106');
+        const stftBytes = this.parseHexBytes(stftRaw, '4106');
+        if (stftBytes && stftBytes.length >= 1) telemetry.stft = +(((stftBytes[0] - 128) * 100) / 128).toFixed(1);
+
+        const voltRaw = await this.sendCommand('ATRV');
+        const vm = voltRaw.match(/(\d+\.\d+)/);
+        if (vm) telemetry.voltage = parseFloat(vm[1]);
+      }
+
+      await new Promise(r => setTimeout(r, 35));
+    }
+  }
+
+  async readDTCs() {
+    if (telemetry.demoActive) {
+      telemetry.dtcs = ['P0135', 'P0420'];
+      renderDTCList();
+      toast('Leitura Demo Mode 03 concluída (2 códigos simulados).');
+      return;
+    }
+    if (!telemetry.connected) {
+      toast('Conecte o KONNWEI KW906 ou ative o Modo Demo.');
+      return;
+    }
+    const raw = await this.sendCommand('03', 2500);
+    const clean = raw.replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
+    const idx = clean.indexOf('43');
+    const codes = [];
+    if (idx !== -1) {
+      const hex = clean.slice(idx + 2);
+      const prefixes = ['P', 'C', 'B', 'U'];
+      for (let i = 0; i + 3 < hex.length; i += 4) {
+        const word = hex.slice(i, i + 4);
+        if (word === '0000') continue;
+        const firstNibble = parseInt(word[0], 16);
+        const typeChar = prefixes[(firstNibble >> 2) & 3];
+        const secondChar = (firstNibble & 3).toString();
+        codes.push(typeChar + secondChar + word.slice(1));
+      }
+    }
+    telemetry.dtcs = codes;
+    renderDTCList();
+  }
+
+  async clearDTCs() {
+    if (telemetry.demoActive) {
+      telemetry.dtcs = [];
+      renderDTCList();
+      toast('Falhas simuladas limpas no Modo Demo.');
+      return;
+    }
+    if (!telemetry.connected) {
+      toast('Conecte o KONNWEI KW906 ou ative o Modo Demo.');
+      return;
+    }
+    await this.sendCommand('04', 2500);
+    telemetry.dtcs = [];
+    renderDTCList();
+    toast('Comando Mode 04 enviado: memória de falhas da ECU limpa.');
+  }
+
+  handleDisconnect() {
+    this.polling = false;
+    telemetry.connected = false;
+    telemetry.rpm = 0;
+    telemetry.speed = 0;
+    updateConnectionUI();
+    this.log('Conexão com KONNWEI KW906 encerrada.', 'ERR');
+    toast('Scanner KW906 desconectado.');
+  }
+
+  async disconnect() {
+    this.polling = false;
+    if (this.device && this.device.gatt.connected) {
+      this.device.gatt.disconnect();
+    }
+    if (this.serialPort) {
+      try { await this.serialPort.close(); } catch (_) {}
+      this.serialPort = null;
+    }
+    this.handleDisconnect();
+  }
+}
+
+const obd = new KonnweiKW906Driver();
+
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(window.__toast); window.__toast = setTimeout(() => t.classList.remove('show'), 2600); };
+const modal = (title, body) => { $('#modalTitle').textContent = title; $('#modalBody').textContent = body; $('#modal').classList.add('show'); };
+const go = id => { $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + id)); $$('.nav').forEach(n => n.classList.toggle('active', n.dataset.page === id)); $('#main').scrollTop = 0; };
+$$('.nav').forEach(n => n.addEventListener('click', () => go(n.dataset.page)));
+
+function updateConnectionUI() {
+  const pill = $('#headerObdBtn');
+  pill.classList.remove('connected', 'demo');
+  if (telemetry.connected) {
+    pill.classList.add('connected');
+    $('#headerObdText').textContent = `${telemetry.deviceName} · ONLINE`;
+    $('#driveSubStatus').textContent = `Conectado via ${telemetry.transport} (${telemetry.protocol}) · Leitura em tempo real ativa`;
+    $('#footerStatus').textContent = `OBD2 ATIVO (${telemetry.protocol}) · ECU VECTRA GT`;
+    $('#raceConnChip').textContent = 'OBD2 ONLINE';
+  } else if (telemetry.demoActive) {
+    pill.classList.add('demo');
+    $('#headerObdText').textContent = 'MODO DEMO · ATIVO';
+    $('#driveSubStatus').textContent = 'Modo Demonstração ativo: simulando OBD2, marchas F17-5 Plus, consumo km/L e mapa STREET/GPS';
+    $('#footerStatus').textContent = 'MODO DEMONSTRAÇÃO ATIVO · VECTRA GT 2.0 8V';
+    $('#raceConnChip').textContent = 'MODO DEMO';
+  } else {
+    $('#headerObdText').textContent = 'KW906 · DESCONECTADO';
+    $('#driveSubStatus').textContent = 'Aguardando pareamento com scanner KONNWEI KW906 (ELM327 v1.5)';
+    $('#footerStatus').textContent = 'SCANNER KW906 AGUARDANDO CONEXÃO';
+    $('#raceConnChip').textContent = 'AGUARDANDO KW906';
+  }
+  $('#btnConnectBle').textContent = telemetry.connected ? '⏹ Desconectar KW906' : '⚡ Conectar KW906 (BLE)';
+  const hdrDemo = $('#headerDemoBtn');
+  if (hdrDemo) {
+    hdrDemo.textContent = telemetry.demoActive ? '⏹ Desativar Modo Demo' : '🎮 Ativar Modo Demo';
+    hdrDemo.className = telemetry.demoActive ? 'btn danger' : 'btn warning';
+  }
+}
+
+$('#btnConnectBle').onclick = () => telemetry.connected ? obd.disconnect() : obd.connectBLE();
+$('#headerObdBtn').onclick = () => telemetry.connected ? obd.disconnect() : obd.connectBLE();
+$('#btnConnectSerial').onclick = () => obd.connectSerial();
+$('#btnResetFuelAvg').onclick = resetFuelAverage;
+$('#raceResetFuel').onclick = resetFuelAverage;
+$('#headerDemoBtn').onclick = () => setDemoMode(!telemetry.demoActive);
+
+$('#btnReverseSwitch').onclick = () => {
+  telemetry.reverseActive = !telemetry.reverseActive;
+  const btn = $('#btnReverseSwitch');
+  btn.textContent = telemetry.reverseActive ? 'Ré: ENGATADA (R)' : 'Ré: OFF';
+  btn.classList.toggle('danger', telemetry.reverseActive);
+  toast(telemetry.reverseActive ? 'Marcha à Ré (3,31:1) ativada no HUD' : 'Modo marchas à frente (1ª–5ª) reativado');
+};
+
+function renderDTCList() {
+  const list = $('#dtcList');
+  const badge = $('#dtcStatusBadge');
+  if (telemetry.dtcs.length === 0) {
+    badge.textContent = '0 FALHAS';
+    list.innerHTML = `<div class="listrow"><span class="green">✔ Nenhuma falha (DTC) armazenada na ECU do Vectra GT.</span></div>`;
+  } else {
+    badge.textContent = `${telemetry.dtcs.length} FALHA(S)`;
+    list.innerHTML = telemetry.dtcs.map(code => `
+      <div class="listrow">
+        <div><b class="red">${code}</b> · <span class="muted">Código detectado (${telemetry.demoActive ? 'Demo' : 'Mode 03'})</span></div>
+        <a class="btn ghost" href="https://www.obd-codes.com/${code}" target="_blank" rel="noopener">Consultar ↗</a>
+      </div>
+    `).join('');
+  }
+}
+
+$('#btnReadDtc').onclick = () => obd.readDTCs();
+$('#btnClearDtc').onclick = () => obd.clearDTCs();
+$('#btnSendRawCmd').onclick = async () => {
+  const input = $('#rawCmdInput');
+  const cmd = input.value.trim().toUpperCase();
+  if (!cmd) return;
+  input.value = '';
+  if (telemetry.demoActive) {
+    obd.log(cmd, 'TX');
+    obd.log(`SIMULADO ${cmd} OK`, 'RX');
+    return;
+  }
+  await obd.sendCommand(cmd);
+};
+$('#rawCmdInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnSendRawCmd').click(); });
+$('#btnClearLog').onclick = () => { $('#obdTerminal').innerHTML = ''; };
+
+const streetMapState = {
+  zoom: 1.0,
+  panX: 0,
+  panY: 0,
+  followGps: true,
+  dragging: false,
+  dragStart: { x: 0, y: 0 },
+  panStart: { x: 0, y: 0 }
+};
+
+function applyStreetMapTransform() {
+  const world = $('#streetMapWorld');
+  if (!world) return;
+  world.setAttribute('transform', `translate(${streetMapState.panX.toFixed(1)}, ${streetMapState.panY.toFixed(1)}) scale(${streetMapState.zoom.toFixed(2)})`);
+  $('#streetMapZoomLabel').textContent = `${streetMapState.zoom.toFixed(1)}x`;
+}
+
+function syncMapVisuals() {
+  const spd = Math.round(telemetry.gps.active || telemetry.demoActive ? telemetry.gps.speedKmh : telemetry.speed);
+  const latStr = telemetry.gps.lat !== null ? telemetry.gps.lat.toFixed(4) : '-19.9365';
+  const lonStr = telemetry.gps.lon !== null ? telemetry.gps.lon.toFixed(4) : '-43.9725';
+
+  $('#streetMapCoordsPill').textContent = telemetry.gps.active
+    ? `📡 ${latStr}, ${lonStr}`
+    : (telemetry.demoActive ? `🎮 DEMO ${latStr}, ${lonStr}` : `📍 ${latStr}, ${lonStr}`);
+
+  $('#streetGpsBanner').textContent = (telemetry.gps.active || telemetry.demoActive)
+    ? `${spd} km/h · ${telemetry.gps.distanceKm.toFixed(2)} km · Rumo ${Math.round(telemetry.gps.heading)}°`
+    : 'GPS em espera · Toque em ⌖ GPS ou Ative na aba GPS';
+
+  const marker = $('#streetVehicleMarker');
+  if (marker && (telemetry.gps.active || telemetry.demoActive)) {
+    const offsetX = ((telemetry.gps.lon - (-43.9725)) * 180000) % 120;
+    const offsetY = -((telemetry.gps.lat - (-19.9365)) * 180000) % 90;
+    const vx = 210 + offsetX;
+    const vy = 160 + offsetY;
+    marker.setAttribute('transform', `translate(${vx.toFixed(1)}, ${vy.toFixed(1)}) rotate(${telemetry.gps.heading})`);
+  }
+
+  if (telemetry.gps.active) {
+    $('#gpsCoordsLabel').textContent = `LAT ${telemetry.gps.lat.toFixed(5)} · LON ${telemetry.gps.lon.toFixed(5)}`;
+    $('#gpsDistVal').innerHTML = `${telemetry.gps.distanceKm.toFixed(2).replace('.', ',')} <span class="unit">km</span>`;
+    $('#gpsSpeedVal').innerHTML = `${Math.round(telemetry.gps.speedKmh)} <span class="unit">km/h</span>`;
+    $('#gpsAccVal').textContent = `±${Math.round(telemetry.gps.accuracy || 0)} m · ${telemetry.gps.altitude !== null ? Math.round(telemetry.gps.altitude) + ' m' : '--'}`;
+    $('#raceGpsSpeedHint').textContent = `GPS: ${Math.round(telemetry.gps.speedKmh)} km/h`;
+    updateGpsSvg();
+  } else if (telemetry.demoActive) {
+    $('#gpsCoordsLabel').textContent = `DEMO GPS · LAT ${telemetry.gps.lat.toFixed(5)} · LON ${telemetry.gps.lon.toFixed(5)}`;
+    $('#gpsDistVal').innerHTML = `${telemetry.gps.distanceKm.toFixed(2).replace('.', ',')} <span class="unit">km</span>`;
+    $('#gpsSpeedVal').innerHTML = `${spd} <span class="unit">km/h</span>`;
+    $('#gpsAccVal').textContent = `±5 m · ${Math.round(telemetry.gps.altitude)} m`;
+    $('#raceGpsSpeedHint').textContent = `GPS (Demo): ${spd} km/h`;
+  }
+}
+
+$('#streetMapZoomIn').onclick = e => {
+  e.stopPropagation();
+  streetMapState.zoom = Math.min(2.4, +(streetMapState.zoom + 0.2).toFixed(1));
+  applyStreetMapTransform();
+};
+$('#streetMapZoomOut').onclick = e => {
+  e.stopPropagation();
+  streetMapState.zoom = Math.max(0.7, +(streetMapState.zoom - 0.2).toFixed(1));
+  applyStreetMapTransform();
+};
+$('#streetMapCenter').onclick = e => {
+  e.stopPropagation();
+  streetMapState.panX = 0;
+  streetMapState.panY = 0;
+  streetMapState.zoom = 1.0;
+  streetMapState.followGps = true;
+  applyStreetMapTransform();
+  if (!telemetry.gps.active && !telemetry.demoActive && navigator.geolocation) {
+    $('#btnStartGps').click();
+  } else {
+    toast('Mapa STREET centralizado no veículo.');
+  }
+};
+
+const mapCanvas = $('#streetMapCanvas');
+mapCanvas.addEventListener('pointerdown', e => {
+  if (e.target.closest('button')) return;
+  streetMapState.dragging = true;
+  streetMapState.followGps = false;
+  streetMapState.dragStart = { x: e.clientX, y: e.clientY };
+  streetMapState.panStart = { x: streetMapState.panX, y: streetMapState.panY };
+  mapCanvas.setPointerCapture(e.pointerId);
+});
+mapCanvas.addEventListener('pointermove', e => {
+  if (!streetMapState.dragging) return;
+  streetMapState.panX = Math.max(-140, Math.min(140, streetMapState.panStart.x + (e.clientX - streetMapState.dragStart.x)));
+  streetMapState.panY = Math.max(-110, Math.min(110, streetMapState.panStart.y + (e.clientY - streetMapState.dragStart.y)));
+  applyStreetMapTransform();
+});
+mapCanvas.addEventListener('pointerup', e => {
+  if (!streetMapState.dragging) return;
+  streetMapState.dragging = false;
+  try { mapCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+});
+
+function renderF17Table() {
+  const tbody = $('#gearRatioTbody');
+  if (!tbody) return;
+  const rows = [
+    ...F17_PLUS_SPECS.gears,
+    { gear: 'R', label: 'Marcha à Ré (Frente/Esq.)', ratio: F17_PLUS_SPECS.reverse.ratio }
+  ];
+  tbody.innerHTML = rows.map(r => {
+    const total = (r.ratio * F17_PLUS_SPECS.finalDrive).toFixed(2);
+    const spd3k = calcTheoreticalSpeed(3000, r.ratio);
+    const spd6k = calcTheoreticalSpeed(6000, r.ratio);
+    const isCurrent = telemetry.gearInfo.gear === r.gear;
+    return `<tr class="${isCurrent ? 'active-gear' : ''}" data-row-gear="${r.gear}">
+      <td><b>${r.gear}</b> · ${r.label}</td>
+      <td>${r.ratio.toFixed(2)} : 1</td>
+      <td>${total} : 1</td>
+      <td>${spd3k} km/h</td>
+      <td>${spd6k} km/h</td>
+    </tr>`;
+  }).join('');
+}
+
+$('#tireSizeSelect').value = String(F17_PLUS_SPECS.tireCircumferenceM);
+$('#finalDriveSelect').value = String(F17_PLUS_SPECS.finalDrive);
+
+$('#tireSizeSelect').onchange = e => {
+  F17_PLUS_SPECS.tireCircumferenceM = parseFloat(e.target.value);
+  persistConfig();
+  renderF17Table();
+  toast('Circunferência de pneu atualizada para cálculo de marcha.');
+};
+
+$('#finalDriveSelect').onchange = e => {
+  F17_PLUS_SPECS.finalDrive = parseFloat(e.target.value);
+  persistConfig();
+  renderF17Table();
+  toast('Relação de diferencial atualizada.');
+};
+
+const drivePage = $('#page-drive');
+const modes = ['COMFORT', 'STREET', 'RACE', 'TRACK'];
+let currentMode = 'STREET';
+
+const modeDescriptions = {
+  COMFORT: 'COMFORT · Consumo instantâneo, média km/L, temperaturas do motor e tensão da bateria',
+  STREET: 'STREET · Mapa central interativo com GPS/percurso, consumo km/L e marcha F17-5 Plus',
+  RACE: 'RACE · Mostradores circulares concêntricos, consumo km/L e carga da ECU Bosch',
+  TRACK: 'TRACK · Tacômetro 1–6.500 RPM, marcha gigante, consumo km/L e diagrama H-Gate F17-5 Plus WR'
+};
+
+function updateMorphSidePanels(mode) {
+  const leftEl = $('#morph-metrics-left');
+  const rightEl = $('#morph-metrics-right');
+  const instStr = fmtKml(telemetry.fuel.instantKml);
+  const avgStr = fmtKml(telemetry.fuel.avgKml);
+  const rateStr = `${telemetry.fuel.rateLh.toFixed(2).replace('.', ',')} L/h`;
+  const cool = telemetry.coolantTemp !== null ? `${telemetry.coolantTemp} °C` : '-- °C';
+  const volt = telemetry.voltage !== null ? `${telemetry.voltage.toFixed(1)} V` : '-- V';
+  const tps = telemetry.throttlePos !== null ? `${telemetry.throttlePos}%` : '--%';
+  const load = telemetry.engineLoad !== null ? `${telemetry.engineLoad}%` : '--%';
+  const mapVal = telemetry.mapKpa !== null ? `${telemetry.mapKpa} kPa` : '-- kPa';
+  const ign = telemetry.timingAdvance !== null ? `${telemetry.timingAdvance}°` : '--°';
+
+  if (mode === 'COMFORT') {
+    leftEl.innerHTML = `<div class="metric-stack">
+      <div class="metric-line"><span>Consumo Inst.</span><b style="color:#45d49b">${instStr} km/L</b></div>
+      <div class="metric-line"><span>Média Consumo</span><b style="color:#6ab7ff">${avgStr} km/L</b></div>
+      <div class="metric-line"><span>Fluxo Atual</span><b>${rateStr}</b></div>
+    </div>`;
+    rightEl.innerHTML = `<div class="metric-stack">
+      <div class="metric-line"><span>Água (0105)</span><b>${cool}</b></div>
+      <div class="metric-line"><span>Bateria</span><b style="color:#6ab7ff">${volt}</b></div>
+      <div class="metric-line"><span>Distância GPS</span><b>${telemetry.gps.distanceKm.toFixed(2)} km</b></div>
+    </div>`;
+  } else if (mode === 'STREET') {
+    leftEl.innerHTML = `<div class="metric-stack">
+      <div class="metric-line"><span>Consumo Inst.</span><b style="color:#45d49b">${instStr} km/L</b></div>
+      <div class="metric-line"><span>Média Consumo</span><b style="color:#47c4ff">${avgStr} km/L</b></div>
+      <div class="metric-line"><span>Fluxo Atual</span><b>${rateStr}</b></div>
+    </div>`;
+    rightEl.innerHTML = `<div class="metric-stack">
+      <div class="metric-line"><span>Água Motor</span><b>${cool}</b></div>
+      <div class="metric-line"><span>Coletor MAP</span><b>${mapVal}</b></div>
+      <div class="metric-line"><span>Borboleta TPS</span><b>${tps}</b></div>
+    </div>`;
+  } else if (mode === 'RACE') {
+    leftEl.innerHTML = `<div class="metric-stack">
+      <div class="metric-line"><span>Consumo Inst.</span><b style="color:#45d49b">${instStr} km/L</b></div>
+      <div class="metric-line"><span>Média Consumo</span><b>${avgStr} km/L</b></div>
+      <div class="metric-line"><span>Avanço Ignição</span><b>${ign}</b></div>
+    </div>`;
+    rightEl.innerHTML = `<div class="bar-meter">
+      <div class="bar-meter-item">
+        <div class="bar-meter-head"><span>Borboleta TPS</span><b>${tps}</b></div>
+        <div class="bar-meter-track"><div class="bar-meter-fill" style="width:${telemetry.throttlePos || 0}%"></div></div>
+      </div>
+      <div class="bar-meter-item">
+        <div class="bar-meter-head"><span>Carga Motor</span><b>${load}</b></div>
+        <div class="bar-meter-track"><div class="bar-meter-fill" style="width:${telemetry.engineLoad || 0}%;background:#ffad55"></div></div>
+      </div>
+      <div class="bar-meter-item">
+        <div class="bar-meter-head"><span>Temp. Água</span><b>${cool}</b></div>
+        <div class="bar-meter-track"><div class="bar-meter-fill" style="width:${telemetry.coolantTemp ? Math.min(100, telemetry.coolantTemp) : 0}%"></div></div>
+      </div>
+      <div class="mode-badge-pill">F17-5 PLUS WR</div>
+    </div>`;
+  } else if (mode === 'TRACK') {
+    leftEl.innerHTML = `<div class="metric-stack">
+      <div class="metric-line"><span>Consumo Inst.</span><b style="color:#39d98a">${instStr} km/L</b></div>
+      <div class="metric-line"><span>Média Consumo</span><b style="color:#ff7a29">${avgStr} km/L</b></div>
+      <div class="metric-line"><span>Cronômetro</span><b>${formatLapMs(getCurrentLapMs())}</b></div>
+    </div>`;
+    rightEl.innerHTML = `<div class="bar-meter-item">
+      <div class="bar-meter-head"><span>Carga do Motor (0104)</span><b style="color:#39d98a">${load}</b></div>
+      <div class="bar-meter-track"><div class="bar-meter-fill" style="width:${telemetry.engineLoad || 0}%;background:#39d98a"></div></div>
+    </div>`;
+  }
+}
+
+function setDriveMode(mode, announce = true) {
+  if (!modes.includes(mode)) return;
+  currentMode = mode;
+  drivePage.dataset.mode = mode;
+  $$('.modebtn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  $('#modeHint').textContent = modeDescriptions[mode];
+  updateMorphSidePanels(mode);
+  if (announce) toast('Modo de exibição → ' + mode);
+}
+$$('.modebtn').forEach(b => b.onclick = () => setDriveMode(b.dataset.mode));
+
+const gesture = $('#modeGesture');
+let gestureStart = null;
+gesture.addEventListener('pointerdown', e => { gestureStart = { x: e.clientX, y: e.clientY }; });
+gesture.addEventListener('pointerup', e => {
+  if (!gestureStart) return;
+  const dx = e.clientX - gestureStart.x, dy = e.clientY - gestureStart.y;
+  gestureStart = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    const idx = modes.indexOf(currentMode);
+    const nextIdx = Math.max(0, Math.min(modes.length - 1, idx + (dx < 0 ? 1 : -1)));
+    if (modes[nextIdx] !== currentMode) setDriveMode(modes[nextIdx]);
+  }
+});
+document.addEventListener('keydown', e => {
+  if (!$('#page-drive').classList.contains('active')) return;
+  if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    const idx = modes.indexOf(currentMode);
+    const nextIdx = Math.max(0, Math.min(modes.length - 1, idx + (e.key === 'ArrowRight' ? 1 : -1)));
+    if (modes[nextIdx] !== currentMode) setDriveMode(modes[nextIdx]);
+  }
+});
+
+let gpsWatchId = null;
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function updateGpsSvg() {
+  const pts = telemetry.gps.points;
+  if (pts.length === 0) return;
+  const lats = pts.map(p => p.lat);
+  const lons = pts.map(p => p.lon);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const minLon = Math.min(...lons), maxLon = Math.max(...lons);
+  const spanLat = Math.max(0.0015, maxLat - minLat);
+  const spanLon = Math.max(0.0015, maxLon - minLon);
+
+  const mapped = pts.map(p => {
+    const x = 60 + ((p.lon - minLon) / spanLon) * 780;
+    const y = 290 - ((p.lat - minLat) / spanLat) * 240;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+
+  $('#gpsLivePolyline').setAttribute('points', mapped.join(' '));
+  const last = mapped[mapped.length - 1].split(',');
+  const dot = $('#gpsCurrentDot');
+  dot.style.display = 'block';
+  dot.setAttribute('cx', last[0]);
+  dot.setAttribute('cy', last[1]);
+}
+
+$('#btnStartGps').onclick = () => {
+  if (!navigator.geolocation) {
+    toast('Geolocalização não disponível neste dispositivo.');
+    return;
+  }
+  if (gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+    telemetry.gps.active = false;
+    $('#btnStartGps').textContent = '📡 Ativar GPS Real';
+    $('#gpsCoordsLabel').textContent = 'GPS PAUSADO';
+    return;
+  }
+
+  $('#btnStartGps').textContent = '⏹ Pausar GPS';
+  telemetry.gps.active = true;
+  gpsWatchId = navigator.geolocation.watchPosition(
+    pos => {
+      const { latitude, longitude, speed, altitude, accuracy, heading } = pos.coords;
+      if (telemetry.gps.points.length > 0) {
+        const prev = telemetry.gps.points[telemetry.gps.points.length - 1];
+        const step = haversineKm(prev.lat, prev.lon, latitude, longitude);
+        if (step > 0.003 && step < 1.0) telemetry.gps.distanceKm += step;
+      }
+      telemetry.gps.lat = latitude;
+      telemetry.gps.lon = longitude;
+      telemetry.gps.speedKmh = speed !== null ? speed * 3.6 : 0;
+      telemetry.gps.altitude = altitude;
+      telemetry.gps.accuracy = accuracy;
+      telemetry.gps.heading = heading || 0;
+      telemetry.gps.points.push({ lat: latitude, lon: longitude });
+      syncMapVisuals();
+    },
+    err => {
+      toast('Erro GPS: ' + err.message);
+      $('#gpsCoordsLabel').textContent = 'GPS ERRO: ' + err.message;
+    },
+    { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+  );
+};
+
+$('#btnClearTrack').onclick = () => {
+  telemetry.gps.points = [];
+  telemetry.gps.distanceKm = 0;
+  $('#gpsLivePolyline').setAttribute('points', '');
+  $('#gpsCurrentDot').style.display = 'none';
+  $('#gpsDistVal').innerHTML = `0,00 <span class="unit">km</span>`;
+  toast('Traçado GPS limpo.');
+};
+
+window.addEventListener('devicemotion', e => {
+  if (e.acceleration && e.acceleration.x !== null) {
+    telemetry.accel.latG = +(e.acceleration.x / 9.80665).toFixed(2);
+    telemetry.accel.lonG = +(e.acceleration.y / 9.80665).toFixed(2);
+  }
+});
+
+function formatLapMs(ms) {
+  const totalTenths = Math.floor(ms / 100);
+  const mins = Math.floor(totalTenths / 600);
+  const secs = Math.floor((totalTenths % 600) / 10);
+  const tenths = totalTenths % 10;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+}
+
+function getCurrentLapMs() {
+  return telemetry.session.running
+    ? telemetry.session.elapsedMs + (performance.now() - telemetry.session.startTime)
+    : telemetry.session.elapsedMs;
+}
+
+$('#sessionStart').onclick = () => {
+  if (!telemetry.session.running) {
+    telemetry.session.running = true;
+    telemetry.session.startTime = performance.now();
+    $('#sessionStart').textContent = '⏸ Pausar';
+  } else {
+    telemetry.session.elapsedMs += performance.now() - telemetry.session.startTime;
+    telemetry.session.running = false;
+    $('#sessionStart').textContent = '▶ Continuar';
+  }
+};
+
+$('#sessionLap').onclick = () => {
+  const current = getCurrentLapMs();
+  if (current < 1000) return;
+  if (telemetry.session.bestLapMs === null || current < telemetry.session.bestLapMs) {
+    telemetry.session.bestLapMs = current;
+    $('#lapBestDisplay').textContent = formatLapMs(current);
+  }
+  telemetry.session.lapCount++;
+  $('#lapCountDisplay').textContent = String(telemetry.session.lapCount).padStart(2, '0');
+  telemetry.session.elapsedMs = 0;
+  telemetry.session.startTime = performance.now();
+  toast(`Volta registrada: ${formatLapMs(current)}`);
+};
+
+$('#sessionReset').onclick = () => {
+  telemetry.session.running = false;
+  telemetry.session.elapsedMs = 0;
+  telemetry.session.bestLapMs = null;
+  telemetry.session.lapCount = 1;
+  telemetry.session.maxSpeed = 0;
+  $('#sessionStart').textContent = '▶ Iniciar';
+  $('#lapTimerDisplay').textContent = '00:00.0';
+  $('#lapBestDisplay').textContent = '--:--.-';
+  $('#lapCountDisplay').textContent = '01';
+  $('#sessionMaxSpeed').innerHTML = '0 <span class="unit">km/h</span>';
+};
+
+function renderSavedRoutes() {
+  const routes = JSON.parse(localStorage.getItem('vectra_gt_sessions') || '[]');
+  $('#savedRoutesCount').textContent = `${routes.length} REGISTRO(S)`;
+  const list = $('#savedRoutesList');
+  if (routes.length === 0) {
+    list.innerHTML = `<div class="listrow"><span class="muted">Nenhuma sessão salva ainda. Conecte o KW906, ative o Modo Demo ou o GPS e clique em "+ Salvar Sessão Atual".</span></div>`;
+    return;
+  }
+  list.innerHTML = routes.map((r, i) => `
+    <div class="listrow">
+      <div>
+        <b>${r.date} · Vectra GT 2.0 8V</b>
+        <div class="sub">Distância: ${r.distanceKm} km · Média: ${r.avgKml || '--'} km/L · V. Máx: ${r.maxSpeed} km/h · Melhor Volta: ${r.bestLap}</div>
+      </div>
+      <button class="btn danger" onclick="window.__deleteRoute(${i})">Excluir</button>
+    </div>
+  `).join('');
+}
+
+window.__deleteRoute = idx => {
+  const routes = JSON.parse(localStorage.getItem('vectra_gt_sessions') || '[]');
+  routes.splice(idx, 1);
+  localStorage.setItem('vectra_gt_sessions', JSON.stringify(routes));
+  renderSavedRoutes();
+  toast('Registro removido.');
+};
+
+$('#btnSaveCurrentSession').onclick = () => {
+  const routes = JSON.parse(localStorage.getItem('vectra_gt_sessions') || '[]');
+  routes.unshift({
+    date: new Date().toLocaleString('pt-BR'),
+    distanceKm: (telemetry.fuel.totalKm || telemetry.gps.distanceKm).toFixed(2),
+    avgKml: fmtKml(telemetry.fuel.avgKml),
+    maxSpeed: telemetry.session.maxSpeed,
+    bestLap: telemetry.session.bestLapMs ? formatLapMs(telemetry.session.bestLapMs) : '--:--.-'
+  });
+  localStorage.setItem('vectra_gt_sessions', JSON.stringify(routes));
+  renderSavedRoutes();
+  toast('Sessão salva no armazenamento local do dispositivo.');
+};
+
+function renderFrame(nowMs = performance.now()) {
+  telemetry.gearInfo = computeF17Gear(telemetry.rpm, telemetry.speed, telemetry.reverseActive);
+  updateFuelMetrics(nowMs);
+  const g = telemetry.gearInfo.gear;
+
+  if (telemetry.speed > telemetry.session.maxSpeed) {
+    telemetry.session.maxSpeed = Math.round(telemetry.speed);
+    $('#sessionMaxSpeed').innerHTML = `${telemetry.session.maxSpeed} <span class="unit">km/h</span>`;
+  }
+
+  const instStr = fmtKml(telemetry.fuel.instantKml);
+  const avgStr = fmtKml(telemetry.fuel.avgKml);
+
+  $('#morphSpeedVal').textContent = Math.round(telemetry.speed);
+  $('#morphGearVal').textContent = g;
+  $('#hudRatioBadge').textContent = telemetry.gearInfo.gearRatio ? telemetry.gearInfo.gearRatio.toFixed(2) : '--';
+  $$('#gearManualGrid span').forEach(sp => sp.classList.toggle('active', sp.dataset.g === g));
+
+  ['R', '1', '2', '3', '4', '5'].forEach(pos => {
+    const circle = $('#gate-' + pos);
+    if (!circle) return;
+    const active = (g === pos);
+    circle.setAttribute('fill', active ? (pos === 'R' ? '#ff5d55' : '#ff7a29') : (pos === 'R' ? '#2a1619' : '#18222f'));
+    circle.setAttribute('stroke', active ? '#ffffff' : (pos === 'R' ? '#ff5d55' : '#6c7e93'));
+  });
+  $('#gateRatioLive').textContent = `Relação: ${telemetry.gearInfo.gearRatio ? telemetry.gearInfo.gearRatio.toFixed(2) : '--'} : 1 · Diff ${F17_PLUS_SPECS.finalDrive.toFixed(2)}:1`;
+
+  const rpmPct = Math.min(100, Math.max(0, (telemetry.rpm / F17_PLUS_SPECS.maxRpm) * 100));
+  $('#morphRpmFill').style.width = rpmPct.toFixed(1) + '%';
+
+  const leds = $$('#rpmShiftLeds i');
+  leds.forEach((led, idx) => {
+    led.className = '';
+    const thresholdRpm = 4600 + idx * 240;
+    if (telemetry.rpm >= thresholdRpm) {
+      led.classList.add(idx >= 4 ? 'lit-red' : 'lit-amber');
+    }
+  });
+
+  $('#botInstKmlVal').textContent = instStr === '--' ? '-- km/L' : `${instStr} km/L`;
+  $('#botAvgKmlVal').textContent = avgStr === '--' ? '-- km/L' : `${avgStr} km/L`;
+  $('#botRatioVal').textContent = g;
+  $('#botRpmVal').textContent = Math.round(telemetry.rpm);
+  $('#botVoltVal').textContent = telemetry.voltage !== null ? `${telemetry.voltage.toFixed(1)} V` : '-- V';
+
+  updateMorphSidePanels(currentMode);
+
+  $('#racePageRpm').innerHTML = `${Math.round(telemetry.rpm).toLocaleString('pt-BR')} <span class="unit">RPM</span>`;
+  $('#racePageRpmBar').style.width = rpmPct.toFixed(1) + '%';
+  const shiftChip = $('#raceShiftChip');
+  if (telemetry.rpm >= F17_PLUS_SPECS.shiftRpm) {
+    shiftChip.textContent = 'TROCAR MARCHA!';
+    shiftChip.className = 'chip red';
+  } else {
+    shiftChip.textContent = 'FAIXA ÚTIL';
+    shiftChip.className = 'chip';
+  }
+
+  $('#racePageSpeed').textContent = Math.round(telemetry.speed);
+  const spdRingPct = Math.min(100, Math.round((telemetry.speed / 220) * 100));
+  $('#raceSpeedRing').style.background = `conic-gradient(var(--blue) 0 ${spdRingPct}%,#253548 ${spdRingPct}% 100%)`;
+
+  $('#racePageGear').innerHTML = g === 'R' ? `<span class="red">R</span>` : (g === 'N' ? 'N' : `${g}<span class="blue">ª</span>`);
+  $('#raceGearName').textContent = telemetry.gearInfo.label.toUpperCase();
+  $('#raceGearMath').textContent = `Caixa: ${telemetry.gearInfo.gearRatio ? telemetry.gearInfo.gearRatio.toFixed(2) : '--'}:1 · Total: ${telemetry.gearInfo.totalRatio || '--'}:1`;
+
+  $('#fuelSourceTag').textContent = telemetry.fuel.source;
+  $('#raceInstKml').innerHTML = `${instStr}<span class="unit"> km/L</span>`;
+  $('#raceAvgKml').innerHTML = `${avgStr}<span class="unit"> km/L</span>`;
+  $('#raceFuelRate').innerHTML = `${telemetry.fuel.rateLh.toFixed(2).replace('.', ',')}<span class="unit"> L/h</span>`;
+  $('#raceFuelUsed').innerHTML = `${telemetry.fuel.totalLiters.toFixed(2).replace('.', ',')}<span class="unit"> L</span>`;
+
+  $('#racePageThrottle').innerHTML = `${telemetry.throttlePos !== null ? telemetry.throttlePos : '--'}<span class="unit">%</span>`;
+  $('#racePageLoad').innerHTML = `${telemetry.engineLoad !== null ? telemetry.engineLoad : '--'}<span class="unit">%</span>`;
+  $('#raceTiming').innerHTML = `${telemetry.timingAdvance !== null ? telemetry.timingAdvance : '--'}<span class="unit">°</span>`;
+  $('#raceMap').innerHTML = `${telemetry.mapKpa !== null ? telemetry.mapKpa : '--'}<span class="unit">kPa</span>`;
+  $('#raceLonG').innerHTML = `${telemetry.accel.lonG.toFixed(2)}<span class="unit"> G</span>`;
+  $('#raceLatG').innerHTML = `${telemetry.accel.latG.toFixed(2)}<span class="unit"> G</span>`;
+
+  $('#raceCoolant').textContent = telemetry.coolantTemp !== null ? `${telemetry.coolantTemp}°` : '--°';
+  const coolSt = $('#raceCoolantStatus');
+  if (telemetry.coolantTemp === null) { coolSt.textContent = 'AGUARDANDO'; coolSt.className = 'tiny'; }
+  else if (telemetry.coolantTemp > 105) { coolSt.textContent = 'ALTA TEMP!'; coolSt.className = 'tiny red'; }
+  else { coolSt.textContent = 'NORMAL'; coolSt.className = 'tiny green'; }
+
+  $('#raceIat').textContent = telemetry.intakeTemp !== null ? `${telemetry.intakeTemp}°` : '--°';
+  $('#raceVolt').innerHTML = `${telemetry.voltage !== null ? telemetry.voltage.toFixed(1) : '--'}<span class="unit">V</span>`;
+  $('#raceStft').innerHTML = `${telemetry.stft !== null ? telemetry.stft : '--'}<span class="unit">%</span>`;
+
+  $('#garageLiveRatio').textContent = `${telemetry.gearInfo.measuredRatio ? telemetry.gearInfo.measuredRatio.toFixed(2) : '--'} : 1 (Caixa)`;
+  $('#garageLiveGear').textContent = telemetry.gearInfo.label;
+  $$('#gearRatioTbody tr').forEach(tr => tr.classList.toggle('active-gear', tr.dataset.rowGear === g));
+
+  if (telemetry.session.running) {
+    $('#lapTimerDisplay').textContent = formatLapMs(getCurrentLapMs());
+  }
+
+  if (hudChannel) {
+    hudChannel.postMessage({
+      connected: telemetry.connected,
+      demoActive: telemetry.demoActive,
+      rpm: telemetry.rpm,
+      speed: telemetry.speed,
+      coolantTemp: telemetry.coolantTemp,
+      intakeTemp: telemetry.intakeTemp,
+      throttlePos: telemetry.throttlePos,
+      engineLoad: telemetry.engineLoad,
+      timingAdvance: telemetry.timingAdvance,
+      mapKpa: telemetry.mapKpa,
+      voltage: telemetry.voltage,
+      gearInfo: telemetry.gearInfo,
+      fuel: {
+        rateLh: telemetry.fuel.rateLh,
+        instantStr: instStr,
+        avgStr: avgStr
+      }
+    });
+  }
+
+  requestAnimationFrame(renderFrame);
+}
+
+function openHud() {
+  const url = window.location.href.split('?')[0] + '?hud=1&mode=' + currentMode;
+  const win = window.open(url, 'VectraGT_HUD', 'popup=yes,width=1160,height=640');
+  if (!win) {
+    $('#hudFrame').src = url;
+    $('#hud').style.display = 'flex';
+    toast('Popup bloqueado: HUD aberto em sobreposição.');
+  }
+}
+$('#openHud').onclick = openHud;
+$('#driveHud').onclick = openHud;
+$('#raceHud').onclick = openHud;
+$('#closeHud').onclick = () => { $('#hud').style.display = 'none'; $('#hudFrame').src = 'about:blank'; };
+
+function tick() {
+  const d = new Date();
+  $('#clock').textContent = d.toLocaleTimeString('pt-BR', { hour12: false });
+  const sc = $('#stageClock');
+  if (sc) sc.textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+tick();
+setInterval(tick, 1000);
+
+$('#modalClose').onclick = $('#modalOk').onclick = () => $('#modal').classList.remove('show');
+$('#modal').onclick = e => { if (e.target.id === 'modal') $('#modal').classList.remove('show'); };
+
+function buildObdAndDemoSettingsHtml() {
+  return `
+    <div class="list">
+      <div class="listrow">
+        <span><b>Modo Demonstração (Demo Completo)</b><br><span class="muted">Simula RPM, velocidade, marchas F17-5 Plus, consumo km/L, mapa STREET/GPS e códigos DTC para testar todas as abas sem carro conectado.</span></span>
+        <button class="btn ${telemetry.demoActive ? 'danger' : 'warning'}" id="btnToggleDemoSetting">
+          ${telemetry.demoActive ? '⏹ Desativar Demo' : '🎮 Ativar Modo Demo'}
+        </button>
+      </div>
+      <div class="listrow"><span>Adaptador Alvo</span><b>KONNWEI KW906 (Bluetooth 5.0 BLE / SPP)</b></div>
+      <div class="listrow"><span>Chipset / Firmware</span><b>ELM327 v1.5 (Comandos ATZ, ATE0, ATSP0, ATRV)</b></div>
+      <div class="listrow"><span>ECU Veículo</span><b>Chevrolet Vectra GT 2.0 8V Flexpower (Bosch Motronic)</b></div>
+      <div class="listrow"><span>PIDs Prioritários</span><b>010C (RPM), 010D (VSS), 0111 (TPS), 015E (Fuel), 0110 (MAF), 010B (MAP)</b></div>
+    </div>
+    <p class="sub">Para uso no iPhone 15: abra esta página no navegador <b>Bluefy</b> (compatível com Web Bluetooth BLE) e toque em "Conectar KW906 (BLE)". No PC, use Chrome/Edge via BLE ou Porta Serial COM.</p>
+  `;
+}
+
+function buildFuelSettingsHtml() {
+  const preset = FUEL_PRESETS[fuelSettings.type] || FUEL_PRESETS.gasolina;
+  return `
+    <div class="list">
+      <div class="listrow">
+        <span><b>Combustível Atual</b><br><span class="muted">${preset.label}</span></span>
+        <select class="field" id="fuelTypeSelect" style="max-width:210px">
+          <option value="gasolina" ${fuelSettings.type === 'gasolina' ? 'selected' : ''}>Gasolina</option>
+          <option value="etanol" ${fuelSettings.type === 'etanol' ? 'selected' : ''}>Etanol</option>
+          <option value="flex" ${fuelSettings.type === 'flex' ? 'selected' : ''}>Flex (50/50)</option>
+        </select>
+      </div>
+      <div class="listrow">
+        <span><b>Fonte de Cálculo (PFR / Fluxo)</b><br><span class="muted">PID 015E → MAF 0110 → Speed-Density MAP/IAT/RPM</span></span>
+        <select class="field" id="fuelModeSelect" style="max-width:210px">
+          <option value="AUTO" ${fuelSettings.mode === 'AUTO' ? 'selected' : ''}>Automático (Recomendado)</option>
+          <option value="PID5E" ${fuelSettings.mode === 'PID5E' ? 'selected' : ''}>Priorizar PID 015E (L/h)</option>
+          <option value="MAF" ${fuelSettings.mode === 'MAF' ? 'selected' : ''}>Priorizar MAF 0110 (g/s)</option>
+          <option value="MAP" ${fuelSettings.mode === 'MAP' ? 'selected' : ''}>Speed-Density MAP + RPM</option>
+        </select>
+      </div>
+      <div class="listrow">
+        <span><b>Média Acumulada</b><br><span class="muted">Distância: ${telemetry.fuel.totalKm.toFixed(2)} km · Gasto: ${telemetry.fuel.totalLiters.toFixed(2)} L</span></span>
+        <button class="btn danger" id="cfgResetFuelBtn">Zerar Média</button>
+      </div>
+    </div>
+  `;
+}
+
+const settingData = {
+  obd: ['KONNWEI KW906 & Modo Demo', () => buildObdAndDemoSettingsHtml()],
+  fuel: ['Combustível & Cálculo de Consumo', () => buildFuelSettingsHtml()],
+  transmission: ['Calibração F17-5 Plus WR', `
+    <div class="list">
+      <div class="listrow"><span>Modelo da Caixa</span><b>F17-5 Plus WR (Wide Ratio · 5 Marchas + Ré)</b></div>
+      <div class="listrow"><span>Posição da Marcha Ré</span><b>Para frente à esquerda (com anel de trava · 3,31:1)</b></div>
+      <div class="listrow"><span>Relações (1ª a 5ª)</span><b>3,73 · 1,96 · 1,32 · 0,95 · 0,76</b></div>
+      <div class="listrow"><span>Diferencial Final</span><b>${F17_PLUS_SPECS.finalDrive.toFixed(2)} : 1</b></div>
+    </div>
+    <p class="sub">Ajuste a medida de pneu na aba <b>F17-5 (Garagem)</b> para compensar alterações de aro/perfil na leitura do sensor VSS.</p>
+  `],
+  display: ['Tela e HUD', `
+    <div class="list">
+      <div class="listrow"><span>Shift Light RPM</span><b>5.800 RPM (Corte 6.500 RPM)</b></div>
+      <div class="listrow"><span>HUD Separado</span><button class="btn primary" onclick="document.getElementById('openHud').click()">Abrir Janela HUD ↗</button></div>
+    </div>
+  `],
+  units: ['Unidades do Sistema', `
+    <div class="list">
+      <div class="listrow"><span>Consumo</span><b>km/L (Instantâneo e Média) · Fluxo em L/h</b></div>
+      <div class="listrow"><span>Velocidade</span><b>km/h (Padrão Brasil)</b></div>
+      <div class="listrow"><span>Temperatura</span><b>°C (Celsius)</b></div>
+    </div>
+  `]
+};
+
+let currentSettingTab = 'obd';
+
+function bindDynamicSettingEvents() {
+  const demoBtn = $('#btnToggleDemoSetting');
+  if (demoBtn) demoBtn.onclick = () => setDemoMode(!telemetry.demoActive);
+
+  const ft = $('#fuelTypeSelect');
+  const fm = $('#fuelModeSelect');
+  const rb = $('#cfgResetFuelBtn');
+  if (ft) ft.onchange = e => { fuelSettings.type = e.target.value; persistConfig(); setSetting('fuel'); toast('Combustível atualizado.'); };
+  if (fm) fm.onchange = e => { fuelSettings.mode = e.target.value; persistConfig(); setSetting('fuel'); toast('Fonte de consumo atualizada.'); };
+  if (rb) rb.onclick = () => { resetFuelAverage(); setSetting('fuel'); };
+}
+
+function setSetting(k) {
+  currentSettingTab = k;
+  const d = settingData[k];
+  const body = typeof d[1] === 'function' ? d[1]() : d[1];
+  $('#settingContent').innerHTML = `<div class="cardtitle"><span>${d[0]}</span><span class="tiny">SISTEMA</span></div>${body}`;
+  $$('[data-setting]').forEach(b => b.classList.toggle('active', b.dataset.setting === k));
+  bindDynamicSettingEvents();
+}
+$$('[data-setting]').forEach(b => b.onclick = () => setSetting(b.dataset.setting));
+
+setSetting('obd');
+renderF17Table();
+renderSavedRoutes();
+setDriveMode('STREET', false);
+applyStreetMapTransform();
+renderFrame();
+})();
+</script>
+</body>
+</html>
