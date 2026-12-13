@@ -37,70 +37,40 @@
 
 <main>
 <section class="page on" id="page-cockpit">
+ <div id="hudbar"><div class="hs"><span id="hObd" class="dot">OBD</span><span id="hGps" class="dot">GPS</span><span id="hAwk" class="dot">TELA</span></div>
+  <div class="hm" data-k="modeName">STREET</div><button id="hudMode">MODO ⟳</button><button id="hudExit" aria-label="Sair do HUD">SAIR ✕</button></div>
  <div id="cockpit" data-mode="STREET">
   <div class="w w-shift" data-in="RACE TRACK"><div class="leds" id="leds"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 
-  <div class="w w-rpm" data-in="RACE TRACK">
-    <div class="lab">ROTAÇÃO · PID 010C</div>
-    <div class="big"><span data-k="rpm">--</span><small>rpm</small></div>
-    <div class="bar rpmbar"><i data-bar="rpm"></i><b class="mark" id="shiftMark"></b></div>
-  </div>
+  <div class="w w-rpm" data-in="RACE TRACK"><div class="h"><span class="lab">ROTAÇÃO</span><i class="bd" data-k="rpmBd">—</i></div>
+   <div class="v"><b data-k="rpm">--</b><u>rpm</u></div><div class="bar rpmbar"><i data-bar="rpm"></i><s id="shiftMark"></s></div></div>
 
-  <div class="w w-speed" data-in="COMFORT STREET RACE TRACK">
-    <div class="lab">VELOCIDADE</div>
-    <div class="big xl"><span data-k="speed">--</span><small>km/h</small></div>
-    <div class="src" data-k="speedSrc"></div>
-  </div>
+  <div class="w w-speed" data-in="COMFORT STREET RACE TRACK" data-src="speedSrc"><div class="h"><span class="lab">VELOCIDADE</span><i class="bd" data-k="speedBd">—</i></div>
+   <div class="v hero"><b data-k="speed">--</b><u>km/h</u></div></div>
 
-  <div class="w w-gear" data-in="COMFORT STREET RACE TRACK">
-    <div class="lab">MARCHA <em>estimada</em></div>
-    <div class="big xl gearc"><span data-k="gear">–</span></div>
-    <div class="src" data-k="gearSrc"></div>
-    <button class="btn mini" id="revBtn" aria-pressed="false">RÉ: manual</button>
-  </div>
+  <div class="w w-gear" data-in="COMFORT STREET RACE TRACK" data-src="gearSrc"><div class="h"><span class="lab">MARCHA</span><i class="bd" data-k="gearBd">—</i><button class="tog" id="revBtn" aria-pressed="false">R</button></div>
+   <div class="v gearv"><b data-k="gear">–</b></div><div class="note" data-k="gearNote"></div></div>
 
-  <div class="w w-fuel" data-in="COMFORT STREET">
-    <div class="lab">CONSUMO</div>
-    <div class="pair"><div><span class="num" data-k="instKml">--</span><small>km/L inst.</small></div><div><span class="num" data-k="avgKml">--</span><small>km/L média</small></div></div>
-    <div class="row"><span>Vazão</span><b><span data-k="flowLh">--</span> L/h</b></div>
-    <div class="src" data-k="fuelSrc"></div>
-  </div>
+  <div class="w w-fuel" data-in="COMFORT STREET" data-src="fuelSrc"><div class="h"><span class="lab">CONSUMO</span><i class="bd" data-k="fuelBd">—</i></div>
+   <div class="duo"><div><b data-k="instKml">--</b><u>km/L agora</u></div><div><b data-k="avgKml">--</b><u>km/L média</u></div></div><div class="note" data-k="fuelNote"></div></div>
 
-  <div class="w w-range" data-in="COMFORT STREET">
-    <div class="lab">AUTONOMIA</div>
-    <div class="big"><span data-k="range">--</span><small>km</small></div>
-    <div class="src" data-k="rangeSrc"></div>
-  </div>
+  <div class="w w-range" data-in="COMFORT STREET" data-src="rangeSrc"><div class="h"><span class="lab">AUTONOMIA</span><i class="bd" data-k="rangeBd">—</i></div>
+   <div class="v"><b data-k="range">--</b><u>km</u></div><div class="note" data-k="rangeNote"></div></div>
 
-  <div class="w w-eng" data-in="COMFORT STREET RACE">
-    <div class="lab">MOTOR</div>
-    <div class="grid4">
-      <div><span class="num" data-k="coolant">--</span><small>°C água</small></div>
-      <div><span class="num" data-k="iat">--</span><small>°C ar adm.</small></div>
-      <div><span class="num" data-k="volt">--</span><small>V</small></div>
-      <div><span class="num" data-k="fuelLevel">--</span><small>% comb.</small></div>
-    </div>
-    <div class="src" data-k="voltSrc"></div>
-  </div>
+  <div class="w w-eng" data-in="COMFORT STREET RACE" data-src="voltSrc"><div class="h"><span class="lab">MOTOR</span></div>
+   <div class="quad"><div><b data-k="coolant">--</b><u>°C água</u></div><div><b data-k="iat">--</b><u>°C ar</u></div><div><b data-k="volt">--</b><u data-k="voltLbl">V</u></div><div><b data-k="fuelLevel">--</b><u>% tanque</u></div></div></div>
 
-  <div class="w w-map" data-in="STREET"><canvas id="mapCv" aria-label="Traçado GPS"></canvas><div class="lab over">TRAÇADO GPS · norte acima</div></div>
+  <div class="w w-map" data-in="STREET"><canvas id="mapCv" aria-label="Traçado GPS"></canvas><span class="lab over">TRAÇADO · N↑</span></div>
 
-  <div class="w w-load" data-in="RACE TRACK">
-    <div class="lab">CARGA · PEDAL · IGNIÇÃO</div>
-    <div class="row"><span>Acelerador</span><b><span data-k="tps">--</span> %</b></div><div class="bar"><i data-bar="tps"></i></div>
-    <div class="row"><span>Carga calc.</span><b><span data-k="load">--</span> %</b></div><div class="bar"><i data-bar="load"></i></div>
-    <div class="row"><span>Avanço</span><b><span data-k="timing">--</span> °</b></div>
-    <div class="row"><span>MAP</span><b><span data-k="map">--</span> kPa</b></div>
-  </div>
+  <div class="w w-load" data-in="RACE"><div class="h"><span class="lab">PEDAL · CARGA</span></div>
+   <div class="mt"><span>Acelerador</span><b><span data-k="tps">--</span>%</b></div><div class="bar"><i data-bar="tps"></i></div>
+   <div class="mt"><span>Carga</span><b><span data-k="load">--</span>%</b></div><div class="bar"><i data-bar="load"></i></div>
+   <div class="mt sm"><span>Avanço <b data-k="timing">--</b>°</span><span>MAP <b data-k="map">--</b> kPa</span></div></div>
 
-  <div class="w w-timer" data-in="RACE TRACK">
-    <div class="lab">SESSÃO</div>
-    <div class="big"><span data-k="lapTime">00:00.0</span></div>
-    <div class="row"><span>Melhor volta</span><b data-k="lapBest">--</b></div>
-    <div class="row"><span>Acel. longit. (GPS)</span><b><span data-k="lonG">--</span> g</b></div>
-    <div class="row"><span>Vel. máx. sessão</span><b><span data-k="maxSpeed">--</span> km/h</b></div>
-    <div class="btns"><button class="btn mini" id="lapStart">▶</button><button class="btn mini" id="lapMark">VOLTA</button><button class="btn mini" id="lapReset">↺</button></div>
-  </div>
+  <div class="w w-timer" data-in="RACE TRACK"><div class="h"><span class="lab">CRONÔMETRO</span></div>
+   <div class="v"><b data-k="lapTime">00:00.0</b></div>
+   <div class="mt sm"><span>Melhor <b data-k="lapBest">--</b></span><span>G <b data-k="lonG">--</b> · Vmáx <b data-k="maxSpeed">--</b></span></div>
+   <div class="btns"><button class="btn mini" id="lapStart">▶</button><button class="btn mini" id="lapMark">VOLTA</button><button class="btn mini" id="lapReset">↺</button></div></div>
  </div>
 </section>
 
@@ -126,7 +96,7 @@
    <div class="btns"><button class="btn hot" id="obdConnect">Conectar</button><button class="btn" id="obdDisc">Desconectar</button></div>
    <p class="hint" id="obdHint">No iPhone use o Bluefy. Ligue a ignição (posição II) antes de conectar.</p>
    <div class="kv"><span>Estado</span><b data-k="obdState">—</b><span>Firmware ELM</span><b data-k="elm">--</b><span>Protocolo</span><b data-k="proto">--</b>
-   <span>Latência média</span><b data-k="lat">--</b><span>Qualidade (respostas ok)</span><b data-k="qual">--</b><span>PIDs suportados</span><b data-k="pids">--</b>
+   <span>Latência média</span><b data-k="lat">--</b><span>Qualidade (respostas ok)</span><b data-k="qual">--</b><span>Atualização RPM / velocidade</span><b data-k="hz">--</b><span>PIDs suportados</span><b data-k="pids">--</b>
    <span>Tensão no conector</span><b data-k="adapterV">--</b></div>
   </div>
   <div class="card"><h3>Falhas (DTC)</h3>
@@ -172,8 +142,6 @@
 </main>
 </div>
 
-<button id="hudExit" aria-label="Sair do HUD">✕</button>
-<button id="hudMode" aria-label="Trocar modo">MODO</button>
 <div id="dlg" hidden><div class="dlg"><h3 id="dlgT"></h3><p id="dlgP"></p><div class="btns"><button class="btn" id="dlgNo">Cancelar</button><button class="btn danger" id="dlgYes">Confirmar</button></div></div></div>
 <div id="toast" role="status"></div>
 <script type="module" src="src/main.js"></script>

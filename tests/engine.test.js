@@ -4,16 +4,17 @@ import { Store } from '../src/telemetry/store.js';
 import { parseMulti, parseMode01 } from '../src/obd/elm327.js';
 import { validateRaw } from '../src/obd/commands.js';
 // Simulador de protocolo ELM327 SOMENTE para testar a lógica do motor (não prova integração física).
-function fakeEcu({ supported = [0x0C, 0x0D, 0x11, 0x05, 0x2F], silent = false, multi = true, log = [] } = {}) {
+function fakeEcu({ supported = [0x0C, 0x0D, 0x11, 0x05, 0x2F], silent = false, multi = true, log = [], suffix = true, proto = 'ISO 15765-4 (CAN 11/500)' } = {}) {
   const mask = (base) => { const b = [0, 0, 0, 0]; supported.filter(p => p > base && p <= base + 32).forEach(p => { const i = p - base - 1; b[i >> 3] |= 0x80 >> (i & 7); }); return b; };
   const hx = a => a.map(x => x.toString(16).toUpperCase().padStart(2, '0')).join(' ');
   const val = { 0x0C: [0x1A, 0xF8], 0x0D: [60], 0x11: [51], 0x05: [123], 0x2F: [128] };
   let t = { onData() {}, onClose() {}, close() {}, write: async s => {
-    const c = s.trim(); log.push(c); if (silent && c !== 'ATZ' && !c.startsWith('AT')) return;
+    let c = s.trim(); log.push(c);
+    if (/^01[0-9A-F]{2}1$/.test(c)) { if (!suffix) return setTimeout(() => t.onData('?\r\r>'), 1); c = c.slice(0, 4); } if (silent && c !== 'ATZ' && !c.startsWith('AT')) return;
     const say = r => setTimeout(() => t.onData(r + '\r\r>'), 1);
     if (c === '') return say('');
     if (c === 'ATZ') return say('ELM327 v1.5');
-    if (c.startsWith('AT')) return say(c === 'ATRV' ? '12.6V' : c === 'ATDP' ? 'ISO 15765-4 (CAN 11/500)' : 'OK');
+    if (c.startsWith('AT')) return say(c === 'ATRV' ? '12.6V' : c === 'ATDP' ? proto : 'OK');
     if (c === '0100') return say('SEARCHING...\r41 00 ' + hx(mask(0)));
     if (c === '0120' || c === '0140') return say('41 ' + c.slice(2) + ' ' + hx(mask(parseInt(c.slice(2), 16))));
     if (c.length > 4) { if (!multi) return say('NO DATA'); const ps = c.slice(2).match(/../g).map(h => parseInt(h, 16)); return say('41 ' + ps.map(p => hx([p, ...val[p]])).join(' ')); }
@@ -73,4 +74,24 @@ test('agrupamento cabe em um quadro CAN (≤7 bytes) e parseMulti exige todos os
 test('BUS INIT: OK é ignorado; BUS INIT: ERROR é erro', () => {
   assert.ok(parseMode01('SEARCHING...\rBUS INIT: ...OK\r41 0D 3C', 0x0D).ok);
   assert.equal(parseMode01('BUS INIT: ERROR', 0x0D).error, 'BUS_INIT');
+});
+
+test('modo resposta única: usa sufixo 1 quando aceito e volta ao normal quando o adaptador recusa', async () => {
+  const log = []; const a = mk(fakeEcu({ log, proto: 'ISO 14230-4 (KWP FAST)' }));
+  await a.eng.connect(); await wait(() => a.store.val('rpm') != null); await a.eng.disconnect();
+  assert.equal(a.eng.info.fast, true); assert.ok(log.includes('010C1'));
+  const log2 = []; const b = mk(fakeEcu({ log: log2, suffix: false, proto: 'ISO 14230-4 (KWP FAST)' }));
+  await b.eng.connect(); await wait(() => b.store.val('rpm') != null); await b.eng.disconnect();
+  assert.equal(b.eng.info.fast, false); assert.ok(log2.includes('010C') && !log2.slice(log2.indexOf('010C') + 1).includes('010C1'));
+});
+test('prioridade: RPM é lido várias vezes mais que um PID médio', async () => {
+  const log = []; const { eng, store } = mk(fakeEcu({ log, proto: 'ISO 14230-4 (KWP FAST)', supported: [0x0C, 0x0D, 0x11, 0x04, 0x0B, 0x10, 0x05] }));
+  await eng.connect(); await wait(() => log.length > 120, 4000); await eng.disconnect();
+  const n = re => log.filter(c => re.test(c)).length;
+  assert.ok(n(/^010C/) >= 4 * n(/^010B/), `rpm=${n(/^010C/)} map=${n(/^010B/)}`);
+});
+test('setBoost move o acelerador para a camada rápida', async () => {
+  const log = []; const { eng } = mk(fakeEcu({ log, proto: 'ISO 14230-4 (KWP FAST)', supported: [0x0C, 0x0D, 0x11, 0x04, 0x0B, 0x10] }));
+  eng.setBoost([0x11]); await eng.connect(); await wait(() => log.length > 90, 4000); await eng.disconnect();
+  const n = re => log.filter(c => re.test(c)).length; assert.ok(n(/^0111/) >= 0.8 * n(/^010C/), `tps=${n(/^0111/)} rpm=${n(/^010C/)}`);
 });

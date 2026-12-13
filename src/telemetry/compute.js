@@ -45,6 +45,9 @@ export class Telemetry {
     const range = estimateRange({ levelPct: lvl != null ? this.level : null, tankL: c.tankL, avgKml: lifeAvg, tripKm: this.st.life.km,
       litersUsedSinceRefill: this.st.sinceRefillL, mode: lvl != null ? 'ECU' : 'MANUAL', reserveL: c.reserveL });
 
+    const NOTE = { CAPACIDADE_DO_TANQUE_NAO_CONFIGURADA: 'Configure o tanque', PID_012F_NAO_SUPORTADO_PELA_ECU: 'Sem nível da ECU · registre o abastecimento',
+      ABASTECIMENTO_NAO_REGISTRADO: 'Registre o abastecimento' };
+    const GN = { PARADO_OU_EMBREAGEM: 'Parado / embreagem', TRANSICAO_OU_PATINAGEM: 'Em troca', SEM_DADOS: 'Sem dados' };
     const gSpeed = gpsSpeed, d = obdSpeed != null && gSpeed != null ? obdSpeed - gSpeed : null;
     const f = this.tracker.lastSource;
     return {
@@ -60,6 +63,11 @@ export class Telemetry {
         volt: g('ecuVoltage') != null ? num(g('ecuVoltage'), 1) : num(s.val('adapterVoltage', 60000), 1),
         voltSrc: g('ecuVoltage') != null ? 'ECU 0142' : s.val('adapterVoltage', 60000) != null ? 'ADAPTADOR (conector OBD)' : 'SEM DADO',
         load: num(g('engineLoad')), tps: num(g('throttlePos')), map: num(g('mapKpa')), timing: num(g('timingAdvance'), 1),
+        speedBd: obdSpeed != null ? 'OBD' : gpsSpeed != null ? 'GPS' : '—', rpmBd: g('rpm') != null ? 'OBD' : '—',
+        gearBd: gear.manual ? 'MANUAL' : gear.gear ? 'EST' : '—', gearNote: gear.gear ? '' : (GN[gear.reason] || ''),
+        fuelBd: flow ? { medido: 'MEDIDO', calculado: 'CALC', estimado: 'EST' }[flow.kind] : '—', fuelNote: flow ? `${num(flow.lh, 1)} L/h` : 'Sem fonte de vazão',
+        rangeBd: range.available ? 'CALC' : '—', rangeNote: range.available ? '' : (range.reason.startsWith('CONSUMO_MEDIO') ? 'Aguardando 5 km medidos' : NOTE[range.reason] || ''),
+        voltLbl: g('ecuVoltage') != null ? 'V · ECU' : s.val('adapterVoltage', 60000) != null ? 'V · ADAPT.' : 'V',
         stft: num(g('stft'), 1), ltft: num(g('ltft'), 1), fuelLevel: num(lvl),
         lonG: num(g('gpsAccelG'), 2), tripKm: num(this.st.trip.km, 2), tripL: num(this.st.trip.liters, 2),
       },

@@ -18,6 +18,12 @@ tests/            47+ testes automatizados (node --test)
 supabase/migrations/001_init.sql   legacy/ (arquivo original v3.4, preservado)
 ```
 
+## Latência
+- Polling por prioridade: RPM e velocidade são lidos **todo ciclo**; um PID “médio” por ciclo e um “lento” a cada 2 ciclos, em rodízio (o ciclo tem tamanho fixo). Em RACE/TRACK o acelerador sobe para a camada rápida.
+- **Modo resposta única** (sufixo `1`, ex.: `010C1`): o ELM327 retorna assim que a ECU responde, sem esperar o timeout por respostas extras. É testado na conexão e desligado sozinho se o adaptador recusar.
+- A tela atualiza **no mesmo quadro** em que chega um dado válido (sem timers intermediários).
+- Em **OBD2 → Atualização RPM / velocidade** o app mostra a taxa real medida em Hz. Se estiver baixa, o limite é o adaptador/protocolo (K‑line é bem mais lento que CAN).
+
 ## Como o painel obtém os dados
 | Dado | Origem | Observação |
 |---|---|---|

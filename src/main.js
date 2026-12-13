@@ -18,7 +18,7 @@ let view = tel.tick(performance.now()), gpsState = 'PARADO', obdState = 'IDLE', 
 const bind = new Map();
 $$('[data-k]').forEach(el => { const k = el.dataset.k; (bind.get(k) || bind.set(k, []).get(k)).push(el); });
 const bars = $$('[data-bar]');
-function put(k, s) { const l = bind.get(k); if (!l) return; for (const el of l) if (el.__t !== s) { el.textContent = s; el.__t = s; } }
+function put(k, s) { const l = bind.get(k); if (!l) return; for (const el of l) if (el.__t !== s) { el.textContent = s; el.__t = s; el.classList.toggle('nd', s === '--' || s === '–'); if (el.classList.contains('bd')) el.dataset.t = s.toLowerCase(); } }
 let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
 function ask(title, text, yes = 'Confirmar') { return new Promise(res => { $('#dlgT').textContent = title; $('#dlgP').textContent = text; $('#dlgYes').textContent = yes; $('#dlg').hidden = false;
   const done = v => { $('#dlg').hidden = true; $('#dlgYes').onclick = $('#dlgNo').onclick = null; res(v); }; $('#dlgYes').onclick = () => done(true); $('#dlgNo').onclick = () => done(false); }); }
@@ -34,8 +34,8 @@ function logLine(type, msg) {
 }
 
 /* ---------- OBD ---------- */
-const STATE_TXT = { IDLE: ['OBD · DESCONECTADO', 'bad'], CONNECTING: ['OBD · CONECTANDO…', 'warn'], INITIALIZING: ['OBD · INICIALIZANDO…', 'warn'], NO_ECU: ['OBD · ECU SEM RESPOSTA', 'bad'],
-  ONLINE: ['OBD · ONLINE', 'ok'], RECONNECTING: ['OBD · RECONECTANDO…', 'warn'], ERROR: ['OBD · ERRO', 'bad'] };
+const STATE_TXT = { IDLE: ['OBD OFF', 'bad'], CONNECTING: ['OBD …', 'warn'], INITIALIZING: ['OBD INIT', 'warn'], NO_ECU: ['OBD SEM ECU', 'bad'],
+  ONLINE: ['OBD ONLINE', 'ok'], RECONNECTING: ['OBD RECONECTANDO', 'warn'], ERROR: ['OBD ERRO', 'bad'] };
 const engine = new ObdEngine({ store, log: logLine, openTransport: o => openBleTransport(o),
   onState: (s, d) => { obdState = s; obdDetail = d || ''; if (d) { toast(d); logLine('INFO', d); } if (s !== 'ONLINE') store.clearKind('obd'); } });
 $('#obdConnect').onclick = $('#obdChip').onclick = () => {
@@ -100,18 +100,22 @@ $('#lapReset').onclick = () => { Object.assign(lap, { run: false, acc: 0, best: 
 function go(p) { $$('.page').forEach(x => x.classList.toggle('on', x.id === 'page-' + p)); $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.page === p)); }
 $$('#nav button').forEach(b => b.onclick = () => go(b.dataset.page));
 let mode = 'STREET';
-function setMode(m) { if (!MODES.includes(m)) return; mode = m; document.body.dataset.mode = m; $('#cockpit').dataset.mode = m; $$('#modebar button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); try { localStorage.setItem('vgt.mode', m); } catch {} }
+function setMode(m) { if (!MODES.includes(m)) return; mode = m; engine.setBoost(m === 'RACE' || m === 'TRACK' ? [0x11, 0x04] : []); put('modeName', m); dirty = true; document.body.dataset.mode = m; $('#cockpit').dataset.mode = m; $$('#modebar button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); try { localStorage.setItem('vgt.mode', m); } catch {} }
 $$('#modebar button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 $('#hudMode').onclick = () => setMode(MODES[(MODES.indexOf(mode) + 1) % 4]);
-$('#hudBtn').onclick = async () => { go('cockpit'); await enterHud(); setTimeout(() => { if (!awakeActive()) toast('Tela pode apagar: mantenha o aparelho em Ajustes › Brilho/Bloqueio automático = Nunca.'); }, 800); };
+$('#hudBtn').onclick = async () => { go('cockpit'); await enterHud(); fitInsets(); setTimeout(() => { if (!awakeActive()) toast('Tela pode apagar: iPhone › Ajustes › Tela › Bloqueio Automático = Nunca'); }, 800); };
 $('#hudExit').onclick = exitHud;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && hudActive()) exitHud(); });
 let sw = null; const ck = $('#cockpit');
 ck.addEventListener('pointerdown', e => { if (!e.target.closest('button')) sw = { x: e.clientX, y: e.clientY }; });
 ck.addEventListener('pointerup', e => { if (!sw) return; const rot = hudActive() && innerHeight > innerWidth, d = rot ? e.clientY - sw.y : e.clientX - sw.x, o = rot ? e.clientX - sw.x : e.clientY - sw.y; sw = null;
   if (Math.abs(d) > 70 && Math.abs(d) > Math.abs(o) * 1.5) setMode(MODES[Math.max(0, Math.min(3, MODES.indexOf(mode) + (d < 0 ? 1 : -1)))]); });
+ck.addEventListener('click', e => { const w = e.target.closest('.w[data-src]'); if (w && !e.target.closest('button')) toast(view.t[w.dataset.src] || ''); });
 $('#revBtn').onclick = e => { tel.reverse = !tel.reverse; e.currentTarget.setAttribute('aria-pressed', tel.reverse); };
 
+function fitInsets() { // se o navegador já recorta a janela (ex.: Bluefy), não duplica o recuo do notch
+  document.body.classList.toggle('inset', innerWidth >= Math.max(screen.width, screen.height) - 2); }
+addEventListener('resize', fitInsets); addEventListener('orientationchange', fitInsets);
 /* ---------- ajustes ---------- */
 const getPath = (o, p) => p.split('.').reduce((a, k) => a?.[k], o);
 function setPath(o, p, v) { const ks = p.split('.'), l = ks.pop(); ks.reduce((a, k) => a[k], o)[l] = v; }
@@ -133,24 +137,26 @@ $('#sbPull').onclick = async () => { if (!sbGuard()) return; try { const r = awa
 
 /* ---------- laços: cálculo (4 Hz, independente da UI) e renderização (só quando há mudança) ---------- */
 let dirty = true;
-setInterval(() => { view = tel.tick(performance.now()); const s = store.val('speedKmh', 2500); if (sess && s != null) maxObd = Math.max(maxObd, s); dirty = true; }, 250);
+// Cálculo imediato quando chega dado novo (sem esperar timer); o timer de 250 ms só cuida de envelhecimento e integração em repouso.
+setInterval(() => { view = tel.tick(performance.now()); dirty = true; }, 250);
 setInterval(() => saveState(state), 15000);
 addEventListener('pagehide', () => saveState(state)); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveState(state); });
-function chip(el, text, cls) { if (el.__t !== text + cls) { el.textContent = text; el.className = 'chip ' + cls; el.__t = text + cls; } }
-let lastSlow = 0;
+function chip(el, text, cls) { if (el.__t !== text + cls) { el.__b ??= el.classList.contains('dot') ? 'dot' : 'chip'; el.textContent = text; el.className = el.__b + ' ' + cls; el.__t = text + cls; } }
+let lastSlow = 0; const ledEls = $('#leds').children, shiftMark = $('#shiftMark');
 function frame(now) {
   if (dirty || store.dirty || lap.run) {
+    if (store.dirty) { view = tel.tick(performance.now()); const sp = store.val('speedKmh', 2500); if (sess && sp != null) maxObd = Math.max(maxObd, sp); }
     dirty = store.dirty = false;
     for (const [k, s] of Object.entries(view.t)) put(k, s);
     const n = view.n, pct = { rpm: n.rpm == null ? 0 : n.rpm / n.red * 100, tps: n.tps ?? 0, load: n.load ?? 0 };
-    for (const b of bars) { const w = Math.max(0, Math.min(100, pct[b.dataset.bar])).toFixed(1) + '%'; if (b.__w !== w) { b.style.width = w; b.__w = w; } }
-    const rpm = n.rpm ?? 0, leds = $('#leds').children, base = n.shift - 1600, step = 1600 / 8;
+    for (const b of bars) { const w = Math.round(Math.max(0, Math.min(100, pct[b.dataset.bar]))); if (b.__w !== w) { b.style.clipPath = `inset(0 ${100 - w}% 0 0)`; b.__w = w; } }
+    const rpm = n.rpm ?? 0, leds = ledEls, base = n.shift - 1600, step = 1600 / 8;
     for (let i = 0; i < leds.length; i++) { const on = n.rpm != null && rpm >= base + i * step, c = on ? (i >= 6 ? 'r' : 'a') : ''; if (leds[i].className !== c) leds[i].className = c; }
-    $('#shiftMark').style.left = (n.shift / n.red * 100) + '%';
+    shiftMark.style.left = (n.shift / n.red * 100) + '%';
     put('lapTime', fmtT(lapMs())); put('lapBest', lap.best == null ? '--' : fmtT(lap.best));
     put('maxSpeed', gps.maxKmh > 0 || maxObd ? num(Math.max(gps.maxKmh, maxObd)) : '--');
-    const eng = engine; put('obdState', STATE_TXT[obdState][0].replace('OBD · ', '') + (obdDetail ? '' : '')); put('elm', eng.info.elm || '--'); put('proto', eng.info.protocol || '--');
-    put('lat', eng.latencyMs != null ? Math.round(eng.latencyMs) + ' ms' : '--'); put('qual', eng.quality != null ? eng.quality + ' %' : '--'); put('pids', eng.info.supported.size ? String(eng.info.supported.size) : '--');
+    const eng = engine; put('obdState', STATE_TXT[obdState][0].replace('OBD ', '')); put('elm', eng.info.elm || '--'); put('proto', eng.info.protocol || '--');
+    put('lat', eng.latencyMs != null ? Math.round(eng.latencyMs) + ' ms' : '--'); put('qual', eng.quality != null ? eng.quality + ' %' : '--'); { const a = store.hz('rpm'), b = store.hz('speedKmh'); put('hz', a == null && b == null ? '--' : `${a == null ? '--' : a.toFixed(1)} / ${b == null ? '--' : b.toFixed(1)} Hz`); } put('pids', eng.info.supported.size ? String(eng.info.supported.size) : '--');
     put('adapterV', num(store.val('adapterVoltage', 60000), 1) + ' V');
     put('speedObd', num(store.val('speedKmh', 2500)));
     put('gpsState', gpsState.replace(/_/g, ' ')); const acc = store.val('gpsAccuracy', 8000); put('gpsAcc', acc == null ? '--' : '±' + Math.round(acc) + ' m');
@@ -161,9 +167,9 @@ function frame(now) {
   }
   if (now - lastSlow > 1000) { lastSlow = now;
     const [t, c] = STATE_TXT[obdState]; const stale = obdState === 'ONLINE' && store.val('rpm', 4000) == null && store.val('speedKmh', 4000) == null;
-    chip($('#obdChip'), stale ? 'OBD · SEM DADOS RECENTES' : t, stale ? 'warn' : c);
-    const g = { OK: ['GPS · OK', 'ok'], AGUARDANDO_FIXO: ['GPS · BUSCANDO SINAL', 'warn'], PRECISAO_BAIXA: ['GPS · PRECISÃO BAIXA', 'warn'], PARADO: ['GPS · DESLIGADO', ''], PERMISSAO_NEGADA: ['GPS · PERMISSÃO NEGADA', 'bad'], INDISPONIVEL: ['GPS · INDISPONÍVEL', 'bad'] }[gpsState] || ['GPS · ' + gpsState, 'bad'];
-    chip($('#gpsChip'), g[0], g[1]); chip($('#awakeChip'), awakeActive() ? 'TELA · ATIVA' : 'TELA · PODE APAGAR', awakeActive() ? 'ok' : 'warn');
+    chip($('#obdChip'), stale ? 'OBD SEM DADOS' : t, stale ? 'warn' : c);
+    const g = { OK: ['GPS OK', 'ok'], AGUARDANDO_FIXO: ['GPS BUSCANDO', 'warn'], PRECISAO_BAIXA: ['GPS IMPRECISO', 'warn'], PARADO: ['GPS OFF', ''], PERMISSAO_NEGADA: ['GPS NEGADO', 'bad'], INDISPONIVEL: ['GPS N/D', 'bad'] }[gpsState] || ['GPS ERRO', 'bad'];
+    chip($('#gpsChip'), g[0], g[1]); chip($('#hObd'), 'OBD', stale ? 'warn' : c); chip($('#hGps'), 'GPS', g[1]); chip($('#hAwk'), 'TELA', awakeActive() ? 'ok' : 'warn'); chip($('#awakeChip'), awakeActive() ? 'TELA OK' : 'TELA PODE APAGAR', awakeActive() ? 'ok' : 'warn');
     const mc = $('#mapCv'), tc = $('#tripCv'); if (mc.offsetParent) drawTrack(mc, gps.track); if (tc.offsetParent) drawTrack(tc, gps.track);
     if ($('#page-set').classList.contains('on')) refreshSettings();
   }

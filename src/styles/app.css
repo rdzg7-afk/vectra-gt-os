@@ -25,37 +25,46 @@ button{font:inherit;color:inherit;cursor:pointer}
 #nav button.on{background:#14202e;color:var(--accent)}
 main{grid-area:main;min-width:0;min-height:0;overflow:hidden}
 .page{display:none;height:100%;overflow:auto;-webkit-overflow-scrolling:touch}.page.on{display:block}
-/* ---------- cockpit ---------- */
-#cockpit{height:100%;display:grid;gap:10px;padding:10px 10px calc(10px + var(--sab)) 10px}
-.w{background:linear-gradient(160deg,#122032,#0c1520);border:1px solid var(--line);border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;position:relative;overflow:hidden;animation:pop .45s cubic-bezier(.22,1,.36,1)}
-@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
-.lab{font-size:clamp(9px,1.7vmin,12px);letter-spacing:.14em;color:var(--mut);font-weight:800}.lab em{font-style:normal;color:var(--warn)}
-.lab.over{position:absolute;left:12px;top:8px}
-.big{font-weight:900;font-size:clamp(30px,10vmin,80px);line-height:1;font-variant-numeric:tabular-nums}.big.xl{font-size:clamp(56px,24vmin,230px);color:var(--accent)}
-.big small,.num+small,.pair small,.grid4 small{font-size:clamp(10px,2vmin,15px);color:var(--mut);font-weight:700;margin-left:5px;letter-spacing:.06em}
-.num{font-size:clamp(22px,6vmin,46px);font-weight:900;font-variant-numeric:tabular-nums}
-.src{font-size:clamp(9px,1.6vmin,12px);color:var(--mut);letter-spacing:.06em;margin-top:4px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair div,.grid4 div{display:flex;flex-direction:column}
-.grid4{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
-.row{display:flex;justify-content:space-between;font-size:clamp(11px,2.4vmin,16px);padding:3px 0;color:var(--mut)}.row b{color:var(--tx)}
-.bar{height:10px;border-radius:9px;background:#1b2a3b;overflow:hidden;position:relative;margin:2px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .08s linear}
-.rpmbar{height:clamp(14px,3.4vmin,26px)}.rpmbar i.hi{background:var(--accent2)}.mark{position:absolute;top:0;bottom:0;width:3px;background:#fff9}
-.leds{display:flex;gap:6px;justify-content:center}.leds i{flex:1;max-width:80px;height:clamp(12px,3vmin,24px);border-radius:8px;background:#1b2a3b}.leds i.a{background:#ffb02e;box-shadow:0 0 14px #ffb02e}.leds i.r{background:#ff3b30;box-shadow:0 0 16px #ff3b30}
-.w-shift{padding:8px 14px}.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}.gearc{text-align:center}
-#mapCv{width:100%;height:100%;position:absolute;inset:0;color:var(--mut);--accent:var(--accent)}
+/* ---------- cockpit: unidade --u (≈1% da altura útil). Tudo escala a partir dela ---------- */
+:root{--u:.86dvh}
+@media (orientation:portrait){:root{--u:1.15dvw}}
+#cockpit{height:100%;display:grid;gap:calc(var(--u)*1.6);padding:calc(var(--u)*1.6);padding-bottom:calc(var(--u)*1.6 + var(--sab));--hero:calc(var(--u)*28)}
+.w{background:#0d1620;border:1px solid #1c2a3a;border-radius:calc(var(--u)*3);padding:calc(var(--u)*2) calc(var(--u)*2.4);display:flex;flex-direction:column;justify-content:space-between;gap:calc(var(--u)*1);min-width:0;min-height:0;position:relative;overflow:hidden;animation:pop .4s cubic-bezier(.22,1,.36,1)}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.h{display:flex;align-items:center;gap:calc(var(--u)*1.2);min-height:calc(var(--u)*3.4)}
+.lab{font-size:calc(var(--u)*2.9);letter-spacing:.12em;color:var(--mut);font-weight:800;white-space:nowrap}.lab.over{position:absolute;left:calc(var(--u)*2.4);top:calc(var(--u)*2)}
+.bd{margin-left:auto;font-style:normal;font-size:calc(var(--u)*2.5);font-weight:800;letter-spacing:.06em;padding:calc(var(--u)*.3) calc(var(--u)*1.2);border-radius:99px;background:#16222f;color:var(--mut)}
+.bd[data-t=obd],.bd[data-t=medido]{background:#12304a;color:#6cc4ff}.bd[data-t=gps]{background:#10372a;color:#52e0a1}.bd[data-t=calc]{background:#3a2e12;color:#f2c14e}.bd[data-t=est],.bd[data-t=manual]{background:#3d2412;color:#ff9a4d}
+.h .bd+.tog{margin-left:calc(var(--u)*1)}.tog{border:1px solid #2a3b4e;background:#122032;border-radius:calc(var(--u)*1.6);width:calc(var(--u)*6);height:calc(var(--u)*5);font-weight:900;font-size:calc(var(--u)*2.8)}.tog[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.v{display:flex;align-items:baseline;gap:calc(var(--u)*1.2);line-height:1}.v b{font-size:calc(var(--u)*11);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+u{font-style:normal;text-decoration:none;font-size:calc(var(--u)*2.8);color:var(--mut);font-weight:700;letter-spacing:.04em}
+.hero b{font-size:var(--hero);color:var(--accent)}.hero u{font-size:calc(var(--u)*4)}
+.gearv{justify-content:center}.gearv b{font-size:calc(var(--u)*17);color:var(--accent)}
+.duo,.quad{display:grid;gap:calc(var(--u)*1.2) calc(var(--u)*2)}.duo{grid-template-columns:1fr 1fr}.quad{grid-template-columns:1fr 1fr}
+.duo div,.quad div{display:flex;flex-direction:column;gap:calc(var(--u)*.4);min-width:0}.duo b{font-size:calc(var(--u)*10);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}.quad b{font-size:calc(var(--u)*6.4);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.note{font-size:calc(var(--u)*2.7);color:var(--mut);min-height:calc(var(--u)*3.2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(var(--u)*3.3);color:var(--mut)}.mt b{color:var(--tx);font-weight:800;font-variant-numeric:tabular-nums}.mt.sm{font-size:calc(var(--u)*2.9)}
+.bar{height:calc(var(--u)*1.8);border-radius:9px;background:#18283a;overflow:hidden;position:relative}.bar i{position:absolute;inset:0;background:var(--accent);clip-path:inset(0 100% 0 0);transition:clip-path .09s linear}
+.rpmbar{height:calc(var(--u)*4.6);border-radius:calc(var(--u)*2)}.rpmbar i{background:linear-gradient(90deg,var(--accent) 0,var(--accent) 62%,var(--accent2) 84%,#ff3b30 100%)}.rpmbar s{position:absolute;top:0;bottom:0;width:3px;background:#fffc}
+.w-rpm .v b{font-size:calc(var(--u)*13)}
+.w-shift{background:none;border:0;padding:0;justify-content:center}.leds{display:flex;gap:calc(var(--u)*1.2)}.leds i{flex:1;height:calc(var(--u)*4.6);border-radius:calc(var(--u)*1.6);background:#14212f}.leds i.a{background:#ffb02e;box-shadow:0 0 14px #ffb02e99}.leds i.r{background:#ff3b30;box-shadow:0 0 16px #ff3b30aa}
+.w-timer .btns{margin:0;gap:calc(var(--u)*1.2)}.w-timer .btn.mini{flex:1;padding:0;min-height:calc(var(--u)*7);font-size:calc(var(--u)*2.8);border-radius:calc(var(--u)*2)}
+.w-map{padding:0}#mapCv{position:absolute;inset:0;width:100%;height:100%;color:var(--mut);--accent:var(--accent)}
 [data-mode=COMFORT] .w:not([data-in~=COMFORT]),[data-mode=STREET] .w:not([data-in~=STREET]),[data-mode=RACE] .w:not([data-in~=RACE]),[data-mode=TRACK] .w:not([data-in~=TRACK]){display:none}
 .w-speed{grid-area:speed}.w-rpm{grid-area:rpm}.w-gear{grid-area:gear}.w-fuel{grid-area:fuel}.w-range{grid-area:range}.w-eng{grid-area:eng}.w-map{grid-area:map}.w-load{grid-area:load}.w-timer{grid-area:timer}.w-shift{grid-area:shift}
-#cockpit[data-mode=COMFORT]{grid-template-columns:1.5fr 1fr;grid-template-rows:1fr 1fr 1fr;grid-template-areas:"speed fuel" "speed range" "gear eng"}
-#cockpit[data-mode=STREET]{grid-template-columns:1fr 1.5fr 1fr;grid-template-rows:1fr 1fr 1fr;grid-template-areas:"speed map fuel" "gear map range" "gear map eng"}
-#cockpit[data-mode=RACE]{grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto 1fr 1fr;grid-template-areas:"shift shift shift" "rpm rpm rpm" "speed gear load" "speed eng timer"}
-#cockpit[data-mode=TRACK]{grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:auto auto 1fr;grid-template-areas:"shift shift shift" "rpm rpm rpm" "gear speed timer"}
-#cockpit[data-mode=TRACK] .w-gear .big{font-size:clamp(90px,38vmin,380px);color:var(--accent)}
-#cockpit[data-mode=COMFORT] .w{border-radius:26px;background:linear-gradient(160deg,#16243a,#0f1a29)}
+#cockpit[data-mode=COMFORT]{--hero:calc(var(--u)*40);grid-template-columns:1.5fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));grid-template-areas:"speed fuel" "speed range" "gear eng"}
+#cockpit[data-mode=STREET]{--hero:calc(var(--u)*27);grid-template-columns:1fr 1.5fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));grid-template-areas:"speed map fuel" "speed map range" "gear map eng"}
+#cockpit[data-mode=RACE]{--hero:calc(var(--u)*27);grid-template-columns:1.1fr .8fr 1.1fr;grid-template-rows:auto auto repeat(2,minmax(0,1fr));grid-template-areas:"shift shift shift" "rpm rpm rpm" "speed gear load" "speed eng timer"}
+#cockpit[data-mode=TRACK]{--hero:calc(var(--u)*24);grid-template-columns:1.2fr 1fr 1fr;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"shift shift shift" "rpm rpm rpm" "gear speed timer"}
+#cockpit[data-mode=TRACK] .gearv b{font-size:calc(var(--u)*38)}#cockpit[data-mode=RACE] .gearv b{font-size:calc(var(--u)*14)}
+#cockpit[data-mode=COMFORT] .w{border-radius:calc(var(--u)*4.5);background:#101c2b}
+#cockpit[data-mode=RACE] .w,#cockpit[data-mode=TRACK] .w{border-radius:calc(var(--u)*1.6);border-color:#243447}
+#hudbar{display:none}
 @media (orientation:portrait){
  .app{grid-template-areas:"top" "main" "nav";grid-template-columns:1fr;grid-template-rows:auto 1fr auto;padding-right:0}
  #nav{flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:4px 8px calc(4px + var(--sab))}#nav button{flex:1}
  #cockpit{grid-template-areas:none!important;grid-template-columns:1fr 1fr!important;grid-template-rows:none!important;grid-auto-rows:min-content;overflow:auto;height:auto;min-height:100%}
- .w{grid-area:auto!important}.w-speed,.w-rpm,.w-shift,.w-map{grid-column:1/-1}.w-map{min-height:200px}
+ .w{grid-area:auto!important}.w-speed,.w-rpm,.w-shift,.w-map{grid-column:1/-1}.w-map{min-height:220px}.hero b{font-size:calc(var(--u)*26)!important}
  .modebar{order:5;width:100%}.modebar button{flex:1}
 }
 /* ---------- páginas ---------- */
@@ -72,26 +81,52 @@ input{background:#0b1420;border:1px solid var(--line);color:var(--tx);border-rad
 .list>div{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.list small{color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:calc(20px + var(--sab));transform:translate(-50%,30px);background:#1c2c40;border:1px solid var(--line);padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90vw}#toast.on{opacity:1;transform:translate(-50%,0)}
 #dlg{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:100;padding:20px}#dlg[hidden]{display:none}.dlg{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:440px}
-/* ---------- HUD integrado ---------- */
-#hudExit,#hudMode{display:none}
+/* ---------- HUD integrado: barra superior própria (sem botões sobre os widgets), sem recuos laterais duplicados ---------- */
 body.hud #top,body.hud #nav{display:none}
 body.hud .app{display:block;padding:0}
 body.hud main{position:fixed;inset:0;z-index:20;background:#050810}
-body.hud .page{display:none}body.hud #page-cockpit{display:block}
-body.hud #cockpit{height:100%;padding:calc(6px + var(--sat)) calc(6px + var(--sar)) calc(6px + var(--sab)) calc(6px + var(--sal));gap:6px}
-body.hud #hudExit,body.hud #hudMode{display:grid;place-items:center;position:fixed;z-index:30;top:calc(8px + var(--sat));border-radius:14px;background:#000a;border:1px solid #fff3;color:#fff;font-weight:800;backdrop-filter:blur(6px)}
-body.hud #hudExit{right:calc(8px + var(--sar));width:56px;height:56px;font-size:24px}
-body.hud #hudMode{right:calc(72px + var(--sar));height:56px;padding:0 16px;font-size:12px;letter-spacing:.1em}
+body.hud .page{display:none}body.hud #page-cockpit{display:flex;flex-direction:column}
+body.hud{--u:.88dvh}
+body.hud #hudbar{display:flex;align-items:center;gap:calc(var(--u)*2);height:calc(var(--u)*10);padding:calc(var(--u)*1) calc(var(--u)*2) 0;flex:none}
+body.hud .hs{display:flex;gap:calc(var(--u)*1.4);flex:1}
+.dot{font-size:calc(var(--u)*2.6);font-weight:800;letter-spacing:.08em;color:var(--mut);padding:calc(var(--u)*.8) calc(var(--u)*1.8);border-radius:99px;background:#101a26;border:1px solid #1c2a3a}.dot.ok{color:var(--ok)}.dot.warn{color:var(--warn)}.dot.bad{color:var(--bad)}
+.hm{font-weight:900;letter-spacing:.2em;color:var(--accent);font-size:calc(var(--u)*3.2)}
+#hudbar button{height:calc(var(--u)*8);padding:0 calc(var(--u)*3);border-radius:calc(var(--u)*2.4);border:1px solid #2a3b4e;background:#101a26;font-weight:800;font-size:calc(var(--u)*2.8);letter-spacing:.08em}
+#hudExit{background:#2a1218!important;border-color:#6b2b35!important;color:#ff8f99}
+body.hud #cockpit{flex:1;min-height:0;height:auto;padding:calc(var(--u)*1.2) max(calc(var(--u)*1.6),0px) calc(var(--u)*1.2) max(calc(var(--u)*1.6),0px);padding-bottom:calc(var(--u)*1.2 + var(--sab)*.4)}
 @media (orientation:portrait){
- body.hud main{width:100dvh;height:100dvw;inset:auto;top:0;left:0;transform-origin:top left;transform:translateX(100dvw) rotate(90deg)}
+  body.hud main{width:100dvh;height:100dvw;inset:auto;top:0;left:0;transform-origin:top left;transform:translateX(100dvw) rotate(90deg)}
+ body.hud{--u:.88dvw}
  body.hud #cockpit{grid-template-columns:revert!important;display:grid;overflow:hidden}
- body.hud #cockpit[data-mode=COMFORT]{grid-template-columns:1.5fr 1fr!important;grid-template-rows:1fr 1fr 1fr!important;grid-template-areas:"speed fuel" "speed range" "gear eng"!important}
- body.hud #cockpit[data-mode=STREET]{grid-template-columns:1fr 1.5fr 1fr!important;grid-template-rows:1fr 1fr 1fr!important;grid-template-areas:"speed map fuel" "gear map range" "gear map eng"!important}
- body.hud #cockpit[data-mode=RACE]{grid-template-columns:1fr 1fr 1fr!important;grid-template-rows:auto auto 1fr 1fr!important;grid-template-areas:"shift shift shift" "rpm rpm rpm" "speed gear load" "speed eng timer"!important}
- body.hud #cockpit[data-mode=TRACK]{grid-template-columns:1.3fr 1fr 1fr!important;grid-template-rows:auto auto 1fr!important;grid-template-areas:"shift shift shift" "rpm rpm rpm" "gear speed timer"!important}
+ body.hud #cockpit[data-mode=COMFORT]{grid-template-columns:1.5fr 1fr!important;grid-template-rows:repeat(3,minmax(0,1fr))!important;grid-template-areas:"speed fuel" "speed range" "gear eng"!important}
+ body.hud #cockpit[data-mode=STREET]{grid-template-columns:1fr 1.5fr 1fr!important;grid-template-rows:repeat(3,minmax(0,1fr))!important;grid-template-areas:"speed map fuel" "speed map range" "gear map eng"!important}
+ body.hud #cockpit[data-mode=RACE]{grid-template-columns:1.1fr .8fr 1.1fr!important;grid-template-rows:auto auto repeat(2,minmax(0,1fr))!important;grid-template-areas:"shift shift shift" "rpm rpm rpm" "speed gear load" "speed eng timer"!important}
+ body.hud #cockpit[data-mode=TRACK]{grid-template-columns:1.2fr 1fr 1fr!important;grid-template-rows:auto auto minmax(0,1fr)!important;grid-template-areas:"shift shift shift" "rpm rpm rpm" "gear speed timer"!important}
  body.hud .w-speed{grid-area:speed!important}body.hud .w-rpm{grid-area:rpm!important}body.hud .w-gear{grid-area:gear!important}body.hud .w-fuel{grid-area:fuel!important}body.hud .w-range{grid-area:range!important}body.hud .w-eng{grid-area:eng!important}body.hud .w-map{grid-area:map!important;min-height:0}body.hud .w-load{grid-area:load!important}body.hud .w-timer{grid-area:timer!important}body.hud .w-shift{grid-area:shift!important}
- body.hud #hudExit,body.hud #hudMode{top:auto;right:calc(8px + var(--sar))}
- body.hud #hudExit{bottom:calc(8px + var(--sab))}
- body.hud #hudMode{bottom:calc(72px + var(--sab))}
 }
+body.hud.inset #cockpit{padding-left:max(calc(var(--u)*1.6),var(--sal));padding-right:max(calc(var(--u)*1.6),var(--sar))}
 @media (prefers-reduced-motion:reduce){.w{animation:none}.bar i{transition:none}}
+
+/* correções de proporção */
+.v{flex:1 1 auto;align-items:center}.duo,.quad{flex:1 1 auto;align-content:center}
+.nd{color:#34475c!important;font-weight:300!important;letter-spacing:.02em}
+.w-rpm .v b{font-size:calc(var(--u)*13)}
+#cockpit[data-mode=RACE] .w-rpm .v b,#cockpit[data-mode=TRACK] .w-rpm .v b{font-size:calc(var(--u)*15)}
+.w-timer .v b{font-size:calc(var(--u)*8.5)}
+.w-shift .leds i{height:calc(var(--u)*3.6)}.rpmbar{height:calc(var(--u)*3.8)}
+#cockpit[data-mode=TRACK] .gearv b{font-size:calc(var(--u)*26)}#cockpit[data-mode=TRACK] .w{padding:calc(var(--u)*1.6) calc(var(--u)*2)}
+body.hud #toast{top:calc(var(--u)*11);bottom:auto;transform:translate(-50%,-20px)}body.hud #toast.on{transform:translate(-50%,0)}
+#cockpit[data-mode=RACE] .w-rpm .h,#cockpit[data-mode=TRACK] .w-rpm .h{display:none}
+#cockpit[data-mode=TRACK]{--hero:calc(var(--u)*21)}#cockpit[data-mode=TRACK] .gearv b{font-size:calc(var(--u)*21)}
+
+/* cabeçalho compacto: uma linha em paisagem */
+#top{flex-wrap:nowrap;gap:8px;padding:calc(4px + var(--sat)) calc(10px + var(--sar)) 4px calc(10px + var(--sal))}
+.brand{font-size:12px;white-space:nowrap}.brand span{margin-left:4px}
+.chips{flex-wrap:nowrap;gap:5px;overflow:hidden}.chip{font-size:10px;padding:5px 9px;white-space:nowrap}
+.modebar button{padding:6px 9px;min-height:34px;font-size:11px}#top .btn{min-height:36px;padding:6px 12px;font-size:12px;white-space:nowrap}
+@media (orientation:portrait){#top{flex-wrap:wrap}.chips{order:3;flex-basis:100%}}
+.v.hero{flex-direction:column;align-items:flex-start;justify-content:center;gap:0}.hero b{line-height:.9}.hero u{margin:calc(var(--u)*.6) 0 0 calc(var(--u)*.8)}
+#cockpit[data-mode=STREET]{--hero:calc(var(--u)*25)}#cockpit[data-mode=RACE]{--hero:calc(var(--u)*30)}
+.duo b{font-size:calc(var(--u)*8.6)}
+.w-timer .btns{display:grid;grid-template-columns:1fr 2fr 1fr}.w-timer .btn.mini{width:100%}
+body.hud #toast{font-size:calc(var(--u)*2.8);padding:calc(var(--u)*1.4) calc(var(--u)*3);max-width:60%;border-radius:calc(var(--u)*2.4)}

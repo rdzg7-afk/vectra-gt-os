@@ -5,12 +5,11 @@ import { parseMode01, parseSupported, parseMulti, parseDtcs, parseVoltage, isCan
 import { PIDS, decodePid, pidHex } from './pids.js';
 import { validateRaw } from './commands.js';
 
-// Frequências por camada (a cada N ciclos). Rápidos todo ciclo; lentos raramente.
-export const TIERS = [
-  { every: 1,  pids: [0x0C, 0x0D, 0x11] },
-  { every: 3,  pids: [0x04, 0x0B, 0x10, 0x5E, 0x0E] },
-  { every: 12, pids: [0x05, 0x0F, 0x2F, 0x42, 0x06, 0x07, 0x52, 0x5C, 0x0A, 0x33] },
-];
+// Prioridades: RÁPIDOS todo ciclo; MÉDIOS 1 por ciclo (rodízio); LENTOS 1 a cada 2 ciclos (rodízio).
+// Assim o ciclo tem tamanho constante e RPM/velocidade nunca esperam por 10 PIDs lentos.
+export const FAST = [0x0C, 0x0D];
+export const MEDIUM = [0x11, 0x04, 0x0B, 0x10, 0x5E, 0x0E];
+export const SLOW = [0x05, 0x0F, 0x2F, 0x42, 0x06, 0x07, 0x52, 0x5C, 0x0A, 0x33];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = p => p.toString(16).toUpperCase().padStart(2, '0');
 
@@ -28,9 +27,9 @@ export function packGroups(pids, maxBytes = 7, maxPids = 6) { // 1 (0x41) + Σ(1
 export class ObdEngine {
   constructor({ store, openTransport, log = () => {}, onState = () => {}, t0100 = 12000, reconnectDelays = [1000, 3000, 6000] }) {
     Object.assign(this, { store, openTransport, log, onState, t0100, reconnectDelays });
-    this.state = 'IDLE'; this.info = { elm: null, protocol: null, isCan: false, supported: new Set(), grouping: true };
+    this.state = 'IDLE'; this.info = { elm: null, protocol: null, isCan: false, supported: new Set(), grouping: true, fast: false };
     this.gen = 0; this.link = null; this.transport = null; this.disabled = new Map(); this.fails = new Map();
-    this.consecTimeouts = 0; this.groupFails = 0;
+    this.consecTimeouts = 0; this.groupFails = 0; this.boost = new Set(); this.cycle = 0; this.mi = 0; this.si = 0;
   }
   _set(state, detail = '') { this.state = state; this.onState(state, detail); }
   get quality() { return this.link ? this.link.quality() : null; }
@@ -74,19 +73,28 @@ export class ObdEngine {
     const dp = await s('ATDP', 1500);
     this.info.protocol = cleanLines(dp.raw, 'ATDP')[0] || null;
     this.info.isCan = isCanProtocol(this.info.protocol);
+    const probe = [0x0C, 0x0D].find(x => sup.has(x));
+    if (probe) { // sufixo "1" = ELM retorna após 1 resposta (não espera o timeout de respostas extras)
+      const r = await s(pidHex(probe) + '1', 1500); this.info.fast = parseMode01(r.raw, probe).ok;
+      this.log('INFO', this.info.fast ? 'Modo resposta única ativo (menor latência)' : 'Adaptador não aceita sufixo de resposta única');
+    }
+    await s(this.info.isCan ? 'ATAT2' : 'ATAT1', 1000);
     this.log('INFO', `ECU OK · protocolo ${this.info.protocol} · ${sup.size} PIDs suportados`);
     return true;
   }
-  _batch(n) {
-    const now = Date.now(), want = [];
-    for (const t of TIERS) if (n % t.every === 0)
-      for (const p of t.pids) if (this.info.supported.has(p) && !((this.disabled.get(p) || 0) > now)) want.push(p);
+  setBoost(pids) { this.boost = new Set(pids); } // ex.: acelerador sobe para a camada rápida em RACE/TRACK
+  _batch() {
+    const now = Date.now(), ok = p => this.info.supported.has(p) && !((this.disabled.get(p) || 0) > now);
+    const fast = [...new Set([...FAST, ...this.boost])].filter(ok);
+    const med = MEDIUM.filter(p => ok(p) && !this.boost.has(p)), slow = SLOW.filter(ok), want = [...fast];
+    if (med.length) want.push(med[this.mi++ % med.length]);
+    if (slow.length && this.cycle++ % 2 === 0) want.push(slow[this.si++ % slow.length]);
     return this.info.isCan && this.info.grouping ? packGroups(want) : want.map(p => [p]);
   }
   async _poll(gen) {
     let n = 0;
     while (this.state === 'ONLINE' && gen === this.gen) {
-      for (const g of this._batch(n)) { if (gen !== this.gen) return; await this._read(g); }
+      for (const g of this._batch()) { if (gen !== this.gen) return; await this._read(g); }
       if (n % 25 === 0) { const r = await this.link.send('ATRV', { timeout: 1000 }); const v = parseVoltage(r.raw); if (v != null) this.store.set('adapterVoltage', v, 'ELM327 ATRV (tensão no conector)'); }
       if (this.consecTimeouts >= 6) { this.log('ERR', 'Comunicação perdida (6 timeouts seguidos)'); this._onClose(gen); return; }
       n++; if (n > 1e9) n = 0;
@@ -112,7 +120,7 @@ export class ObdEngine {
       for (const p of group) await this._read([p]);
       return;
     }
-    const pid = group[0], cmd = pidHex(pid);
+    const pid = group[0], cmd = pidHex(pid) + (this.info.fast ? '1' : '');
     const r = await this.link.send(cmd, { timeout: 1200 });
     this._track(r);
     const m = r.ok ? parseMode01(r.raw, pid, cmd) : { ok: false };
